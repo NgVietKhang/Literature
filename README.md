@@ -1,6 +1,6 @@
 # Đọc hiểu Ngữ văn 12 (TP.HCM) — Chinh phục trọn 5,0/5,0 điểm
 
-Ứng dụng web học và luyện thi **Đọc hiểu Ngữ văn 12** bám sát cấu trúc **Kỳ thi chung Học kì 1 — Sở GD&ĐT TP.HCM (năm học 2026–2027)**, được xây dựng trên nền tảng **Vite + React + Vanilla CSS** theo phong cách **Warm Editorial — Giấy & Mực (Paper & Ink)** hỗ trợ đầy đủ **Light Mode** dịu mắt và **Dark Mode** đọc đêm.
+Ứng dụng web học và luyện thi **Đọc hiểu Ngữ văn 12** bám sát cấu trúc **Kỳ thi chung Học kì 1 — Sở GD&ĐT TP.HCM (năm học 2026–2027)**, được xây dựng trên nền tảng **React 19 + Vite 6 + 100% Vanilla CSS** theo ngôn ngữ thiết kế **Warm Editorial 2.0** (*Sách học thuật hiện đại*) hỗ trợ **3 chế độ giấy đọc** (*Giấy kem / Giấy trắng / Đọc đêm*), tùy chỉnh cỡ chữ & giãn dòng toàn cục (`Aa`), **Chế độ Tập trung (Focus Mode)** và thanh điều hướng đáy cho Mobile.
 
 ---
 
@@ -10,17 +10,19 @@ Website bao phủ trọn vẹn ma trận 5 loại ngữ liệu ngoài SGK (≤ 7
 
 | Tuyến đường (HashRouter) | Chức năng cốt lõi | Quy mô học liệu |
 | :--- | :--- | :--- |
-| `#/` | **Tổng quan Ma trận & Chiến thuật 5,0đ:** Bản đồ 5 thể loại, thanh thời gian vàng 30 phút 4 chặng, 4 nguyên tắc vàng chấm điểm của Sở và tổng quan tiến độ. | 5 thể loại • 4 chặng • 4 nguyên tắc |
-| `#/dang-bai` | **Thư viện 20 Dạng câu hỏi:** Lọc theo mức độ (Nhận biết / Thông hiểu / Vận dụng) & thể loại, tìm kiếm tiếng Việt không dấu, hộp công thức điền khuyết tương tác và chế độ **Mực đỏ giám khảo** so sánh bài đạt trọn điểm vs mất điểm oan. | 20 dạng (10 NB • 7 TH • 3 VD Câu 5) |
-| `#/tieng-viet` | **4 Chuyên đề Tiếng Việt (Phụ lục 6):** Nói mỉa, Nghịch ngữ, 4 kiểu Lỗi logic và 2 kiểu Lỗi câu mơ hồ trực quan hóa theo sơ đồ 3 bước từ câu gốc đến câu viết lại trọn vẹn. | 4 chuyên đề • 6 kiểu lỗi trọng tâm |
-| `#/de-mau` | **Phòng Soi 9 Đề mẫu Split-Pane:** Chia đôi màn hình Ngữ liệu bên trái – Đáp án giải phẫu ba-rem bên phải; lộ trình tự học 4 nấc, **Bút nhớ từ khóa ăn điểm**, **Soi dẫn chứng** tự động cuộn & tô sáng đồng bộ ngữ liệu, tự chấm điểm từng 0,25đ. | 9 đề (3 Truyện • 3 Thơ • 3 NLXH) = 45 câu (45,0đ) |
-| `#/luyen-tap` | **Phòng Luyện tập Tự chấm Ba-rem:** Trắc nghiệm phản xạ Nhận biết & Tiếng Việt, bài tập tự gõ sửa Lỗi logic/Câu mơ hồ và **Xưởng viết Câu 5 (2,0đ)** có bộ đếm chữ/dòng (8–12 dòng), lưu nháp tự động và checkbox cộng điểm ba-rem. | 20 trắc nghiệm • 16 sửa lỗi • 6 xưởng Câu 5 |
-| `#/on-cap-toc` | **Ôn cấp tốc trước giờ thi:** Bộ Flashcard lật 3D (phím tắt `Space`, `←`, `→`), Đồng hồ thi thử 30 phút / 15 phút chạy xuyên trang, Checklist 3 phút soát bài và xuất/nhập sao lưu tiến độ JSON. | 37 Flashcard 3D • 5 bước Checklist 3p |
+| `#/` | **Tổng quan Ma trận & Lộ trình Khởi hành:** Thẻ gợi ý bước học tiếp theo (`NextStepCard`), bản đồ hợp nhất `5,0đ × 30 phút` 4 chặng, 5 thể loại dạng Tab gọn, 4 nguyên tắc vàng chấm điểm và kệ 9 đề mẫu. | 5 thể loại • 4 chặng • 4 nguyên tắc |
+| `#/dang-bai` | **Thư viện 20 Dạng câu hỏi:** Workspace Bar gọn + Ngăn kéo chọn 20 dạng (`SlideOverDrawer`), chế độ **Xem nhanh ↔ Học sâu**, **FormulaBox 2.0** (điền sẵn ví dụ mẫu & sao chép công thức) và **ComparisonSplit 2.0** mực đỏ giám khảo. | 20 dạng (10 NB • 7 TH • 3 VD Câu 5) |
+| `#/tieng-viet` | **4 Chuyên đề Tiếng Việt (Phụ lục 6):** 4 Segmented Tab (*Nói mỉa, Nghịch ngữ, Lỗi logic, Câu mơ hồ*) trực quan hóa theo **Sơ đồ Tiến trình 3 tầng dọc** thoáng rộng, hỗ trợ ẩn/hiện Bước 3 để tự sửa nhẩm trước khi đối chiếu. | 4 chuyên đề • 6 kiểu lỗi trọng tâm |
+| `#/de-mau` | **Phòng Soi 9 Đề mẫu Split-Pane:** Workspace Bar 56px + Ngăn kéo 9 đề đưa Split-Pane lên ngay màn hình đầu tiên; lộ trình tự học 4 nấc tinh giản, **Bút nhớ từ khóa**, **Soi dẫn chứng 2 chiều** (có nút quay lại câu trên Mobile), phím tắt `1–5 / H / F` và tự chấm từng 0,25đ. | 9 đề (3 Truyện • 3 Thơ • 3 NLXH) = 45 câu (45,0đ) |
+| `#/luyen-tap` | **Phòng Luyện tập Tự chấm Ba-rem:** Trắc nghiệm hỗ trợ phím tắt `1–4 / A–D / Enter`, Sửa lỗi Tiếng Việt toàn chiều ngang + Ngăn kéo 16 bài, và **Xưởng viết Câu 5 (2,0đ)** chống spoiler mặc định kèm **Thước đo 8–12 dòng** trực quan. | 20 trắc nghiệm • 16 sửa lỗi • 6 xưởng Câu 5 |
+| `#/on-cap-toc` | **Trung tâm Ôn cấp tốc 3 Tab:** **Flashcard 3D** tự giãn chiều cao bằng CSS Grid (phím tắt `Space / ← / → / 1 / 2` & vuốt cảm ứng Mobile), **Checklist 3 phút** 2 tầng quét gọn trong 1 màn hình, Đồng hồ 30p/15p xuyên trang và xuất/nhập sao lưu tiến độ JSON. | 37 Flashcard 3D • 5 bước Checklist 3p |
 
 ### Các tính năng kỹ thuật nổi bật
-- **Tìm kiếm toàn cục tức thời (`Ctrl+K` / `Cmd+K`):** Hỗ trợ gõ tiếng Việt không dấu (`noi mia`, `loi logic`, `dang 11`, `cau 5`...) xuyên suốt 20 dạng, 4 chuyên đề và 9 đề mẫu.
-- **Lưu tiến độ cục bộ (`localStorage`):** Toàn bộ trạng thái đã thuộc, nháp bài viết, kết quả tự chấm, lịch sử quiz và checklist được lưu dưới một namespace duy nhất `literature12_tphcm_progress_v1`, hỗ trợ xuất/nhập tệp `.json` để chuyển máy.
-- **Tối ưu hiệu năng & SEO:** Tách chunk bằng `React.lazy` + `Suspense` cho các trang nặng kết hợp `manualChunks` trong `vite.config.js` (tách riêng `vendor-react`, `vendor-router`, `data-exams`, `data-lessons`, `data-topics`, `data-practice`), cập nhật động `document.title` và thẻ `<meta name="description">` / Open Graph theo từng route và deep-link.
+- **Trải nghiệm đọc Warm Editorial 2.0:** 3 chế độ giấy (*Giấy kem / Giấy trắng / Đọc đêm* không sắc tím/neon), 3 cỡ chữ (`sm/md/lg`), 2 mật độ giãn dòng (`compact/airy`), **Chế độ Tập trung (Focus Mode)** và script chống nháy giao diện (Anti-FOUC) ngay trong `index.html`.
+- **Tìm kiếm toàn cục 2.0 (`Ctrl+K` / `Cmd+K`):** Hỗ trợ gõ tiếng Việt không dấu (`noi mia`, `loi logic`, `8-12 dong`, `cau 5`...) xuyên suốt **6 nhóm nội dung** (20 dạng, 4 chuyên đề Tiếng Việt, 9 đề mẫu, 37 Flashcard, 20 Quiz và 5 bước Checklist), tô sáng từ khóa khớp và lưu 4 tìm kiếm gần nhất.
+- **Lưu tiến độ cục bộ & sao lưu JSON:** Toàn bộ trạng thái nắm vững, nháp bài viết, kết quả tự chấm, lịch sử quiz và checklist được tự động lưu trên trình duyệt (`literature12_tphcm_progress_v1`), hỗ trợ xuất/nhập tệp `.json` để chuyển thiết bị.
+- **Kiến trúc CSS 8 module thuần (100% Vanilla CSS):** Không cài Tailwind hay thư viện UI ngoài; tách gọn 4 tệp lõi (`tokens.css`, `base.css`, `layout.css`, `primitives.css`) + 4 tệp theo cụm trang (`pages/home.css`, `lessons.css`, `exams.css`, `practice.css`), chuẩn WCAG AA/AAA và tôn trọng `prefers-reduced-motion`.
+- **Tối ưu hiệu năng & SEO:** Tách chunk bằng `React.lazy` + `Suspense` cho các trang nặng kết hợp `manualChunks` trong `vite.config.js` (`vendor-react`, `vendor-router`, `data-exams`, `data-lessons`, `data-topics`, `data-practice`), cập nhật động `document.title` và thẻ `<meta name="description">` / Open Graph theo từng route.
 
 ---
 
@@ -34,7 +36,8 @@ NgVietKhang/Literature/
 │   └── deploy.yml                       # CI/CD: validate:data → lint → build → deploy GitHub Pages
 ├── docs/                                # [TẦNG 1] TÀI LIỆU GỐC & ĐẶC TẢ
 │   ├── cam-nang-goc-ngu-van-12-tphcm.md # Bản sao nguyên gốc cẩm nang Đọc hiểu Ngữ văn 12 TP.HCM
-│   └── megaplan-ngu-van-12-doc-hieu.md  # Bản kế hoạch kiến trúc 12 phase của dự án
+│   ├── megaplan-ngu-van-12-doc-hieu.md  # Bản kế hoạch kiến trúc nội dung 12 phase
+│   └── plans/megaplan-ui-ux-v2.md       # Bản kế hoạch cải tổ giao diện Warm Editorial 2.0 (7 phase)
 ├── scripts/                             # [TẦNG 2] HỢP ĐỒNG & KIỂM ĐỊNH DỮ LIỆU
 │   └── validate-data.mjs                # CLI chạy qua `npm run validate:data` / `validate:data:full`
 ├── public/
@@ -57,27 +60,35 @@ NgVietKhang/Literature/
 │   │   ├── flashcards.js                # 37 thẻ Flashcard 3D (NB, TH, Tiếng Việt, Vận dụng)
 │   │   ├── checklist.js                 # 5 hạng mục Checklist 3 phút soát bài
 │   │   └── fixtures/seedData.js         # Dữ liệu khung tối thiểu dùng cho kiểm thử giao diện
-│   ├── styles/                          # [TẦNG 4] GIAO DIỆN, TRẠNG THÁI & TƯƠNG TÁC
-│   │   ├── tokens.css                   # Bảng màu HSL Light/Dark Mode, typography, spacing, shadows
-│   │   ├── base.css                     # Reset, vân giấy mịn, focus-visible, prefers-reduced-motion
-│   │   ├── layout.css                   # App Shell, Sidebar, TopBar, Split-Pane, Responsive
-│   │   └── components.css               # Style Vanilla CSS cho toàn bộ component & trạng thái loading
+│   ├── styles/                          # [TẦNG 4] KIẾN TRÚC 8 CSS MODULE (100% VANILLA CSS)
+│   │   ├── tokens.css                   # 3 chế độ giấy (cream/white/dark), thang đọc động, semantic borders
+│   │   ├── base.css                     # Reset, typography, vân giấy mịn, pageReveal/panelReveal, reduced-motion
+│   │   ├── layout.css                   # AppShell, Sidebar 248px, TopBar 54px, MobileBottomNav, Focus Mode, Split-Pane
+│   │   ├── primitives.css               # UI Primitives, SlideOverDrawer, ReadingSettingsPopover, SearchModal 2.0
+│   │   └── pages/
+│   │       ├── home.css                 # Trang chủ (NextStepCard, ExamBlueprintSection, GenreMatrixTabs, Kệ 9 đề)
+│   │       ├── lessons.css              # Thư viện 20 Dạng & 4 Chuyên đề Tiếng Việt (Vertical 3-Step Flow)
+│   │       ├── exams.css                # Phòng Soi 9 Đề mẫu Split-Pane & Ba-rem phẳng
+│   │       └── practice.css             # Phòng Luyện tập & Trung tâm Ôn cấp tốc 3 Tab (Flashcard 3D, Timer)
 │   ├── hooks/
-│   │   ├── useTheme.js                  # Chuyển & lưu Light/Dark Mode (`literature12_tphcm_theme`)
+│   │   ├── useReadingPreferences.js     # Quản lý 3 màu giấy, cỡ chữ, giãn dòng, sidebar & Focus Mode
+│   │   ├── useTheme.js                  # Lớp bọc tương thích ngược của useReadingPreferences
 │   │   ├── useStudyProgress.js          # Store tiến độ tập trung (`literature12_tphcm_progress_v1`)
 │   │   └── useExamTimer.js              # Đồng hồ đếm ngược 30p/15p xuyên trang kèm nhắc mốc chặng
 │   ├── components/
-│   │   ├── layout/                      # AppShell, Sidebar, TopBar, SearchModal, navItems
-│   │   ├── ui/                          # ReadingPaper, FormulaBox, ScorePill, ComparisonSplit, ...
+│   │   ├── layout/                      # AppShell, Sidebar, TopBar, MobileBottomNav, ReadingSettingsPopover, SearchModal
+│   │   ├── ui/                          # SlideOverDrawer, FormulaBox, ComparisonSplit, ReadingPaper, ScorePill, ...
+│   │   ├── home/                        # NextStepCard, ExamBlueprintSection, GenreMatrixTabs
 │   │   ├── lessons/                     # LessonFilterBar, LessonList, LessonDetail, VietnameseTopicView
 │   │   ├── exams/                       # ExamSelector, PassagePane, RubricAnswerPane
-│   │   └── practice/                    # QuickQuiz, ErrorFixer, EssayRubricGrader, FlashcardDeck, ...
+│   │   └── practice/                    # QuickQuiz, ErrorFixer, EssayRubricGrader, FlashcardDeck, Checklist, Timer
 │   ├── pages/                           # 6 trang chính (5 trang nặng lazy-load qua React.lazy)
 │   ├── utils/
-│   │   └── vietnameseText.js            # Chuẩn hóa tìm kiếm không dấu & nhãn metadata tiếng Việt
-│   ├── App.jsx                          # HashRouter, React.lazy + Suspense, SEO meta động theo route
-│   └── main.jsx                         # Điểm khởi chạy React
-├── index.html                           # SEO, Open Graph, JSON-LD, Anti-FOUC theme & Google Fonts
+│   │   ├── vietnameseText.js            # Chuẩn hóa tìm kiếm không dấu & nhãn metadata tiếng Việt
+│   │   └── studyRecommender.js          # Tính toán gợi ý bước học tiếp theo theo tiến độ thực tế
+│   ├── App.jsx                          # HashRouter, React.lazy + Suspense, pageReveal & SEO meta động
+│   └── main.jsx                         # Điểm khởi chạy React & thứ tự nạp 8 CSS module
+├── index.html                           # SEO, Open Graph, JSON-LD, Anti-FOUC Reading Prefs & Google Fonts
 ├── eslint.config.js                     # Cấu hình ESLint Flat Config
 ├── vite.config.js                       # `base: './'` và cấu hình `manualChunks`
 └── package.json

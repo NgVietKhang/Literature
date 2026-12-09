@@ -820,7 +820,8 @@
 }
 
 .question-nav-pill[data-active='true'] .question-status-dot[data-status='empty'] {
-  border-color: hsla(42, 60%, 99%, 0.55);
+  border-color: currentColor;
+  opacity: 0.6;
 }
 
 /* Công cụ 1 dòng gọn gàng */

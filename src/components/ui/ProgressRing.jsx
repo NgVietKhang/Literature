@@ -1,5 +1,5 @@
 /**
- * Vòng tròn tiến độ SVG tinh gọn theo ngôn ngữ Paper & Ink.
+ * Vòng tròn tiến độ SVG tinh gọn theo ngôn ngữ Warm Editorial 2.0.
  *
  * @param {object} props
  * @param {number} props.value               Giá trị hiện tại

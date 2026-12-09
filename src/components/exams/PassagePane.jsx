@@ -122,8 +122,37 @@ function scrollToAnchorElement(container, targetId) {
       top: Math.max(0, desiredTop),
       behavior: 'smooth',
     });
-  } else if (typeof target.scrollIntoView === 'function') {
-    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else {
+    const topbarEl = document.querySelector('.app-topbar');
+    const mobileTabsEl = document.querySelector('.split-pane-mobile-tabs');
+    const bannerEl = container.querySelector('.passage-inspect-banner');
+
+    const stickyBottom =
+      (mobileTabsEl && mobileTabsEl.offsetHeight > 0
+        ? mobileTabsEl.getBoundingClientRect().bottom
+        : topbarEl
+          ? topbarEl.getBoundingClientRect().bottom
+          : 54) + 12;
+
+    const targetRect = target.getBoundingClientRect();
+    let desiredScrollY =
+      window.scrollY +
+      targetRect.top -
+      Math.max(stickyBottom + 24, window.innerHeight * 0.34);
+
+    if (bannerEl) {
+      const bannerTopDoc = window.scrollY + bannerEl.getBoundingClientRect().top;
+      const targetBottomDoc = window.scrollY + targetRect.bottom;
+      const availableHeight = window.innerHeight - stickyBottom - 96;
+      if (targetBottomDoc - bannerTopDoc <= availableHeight) {
+        desiredScrollY = bannerTopDoc - stickyBottom;
+      }
+    }
+
+    window.scrollTo({
+      top: Math.max(0, desiredScrollY),
+      behavior: 'smooth',
+    });
   }
 
   triggerAnchorPulse(target);
@@ -240,7 +269,7 @@ export default function PassagePane({
             </span>
             <span className="passage-subgenre-label">{exam.subGenre}</span>
           </div>
-          <h2 className="reading-paper-title">{exam.title}</h2>
+          <h1 className="reading-paper-title">{exam.title}</h1>
           {exam.sourceNote && (
             <p className="reading-paper-source">{exam.sourceNote}</p>
           )}

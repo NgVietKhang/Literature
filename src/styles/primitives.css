@@ -290,11 +290,6 @@
     box-shadow var(--dur-fast) var(--ease-editorial);
 }
 
-.paper-card--interactive:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-xs);
-}
-
 /* Shared inline helpers */
 .keyword-highlight {
   background-color: var(--highlight-marker);

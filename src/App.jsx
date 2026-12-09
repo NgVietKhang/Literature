@@ -108,13 +108,13 @@ function resolveRouteMeta(pathname, search) {
       return {
         title: 'Xưởng viết & Tự chấm Câu 5 (2,0đ) — Phòng Luyện tập Văn 12 TP.HCM',
         description:
-          'Luyện viết đoạn Câu 5 (8–12 dòng, 2,0 điểm) với bộ đếm chữ/dòng tự động, lưu nháp localStorage và bảng checkbox tự chấm ba-rem từng 0,25 điểm.',
+          'Luyện viết đoạn Câu 5 (8–12 dòng, 2,0 điểm) với thước đo dung lượng trực quan, tự động lưu nháp và bảng checkbox tự chấm ba-rem từng 0,25 điểm.',
       };
     }
     return {
       title: 'Phòng Luyện tập Tự chấm Ba-rem — Đọc hiểu Ngữ văn 12 TP.HCM',
       description:
-        'Thực hành 20 câu trắc nghiệm phản xạ Nhận biết & Tiếng Việt, 16 bài sửa lỗi chuyên sâu và 6 đề Xưởng viết Câu 5 (2,0đ) có tự chấm ba-rem và lưu tiến độ localStorage.',
+        'Thực hành 20 câu trắc nghiệm phản xạ Nhận biết & Tiếng Việt, 16 bài sửa lỗi chuyên sâu và 6 đề Xưởng viết Câu 5 (2,0đ) có tự chấm ba-rem và tự động lưu tiến độ.',
     };
   }
 
@@ -198,21 +198,25 @@ function RoutedAppShell() {
     updateDocumentMeta(resolveRouteMeta(pathname, search));
   }, [pathname, search]);
 
+  const routeGroupKey = pathname.split('/')[1] || 'home';
+
   return (
     <AppShell wide={isWide}>
       <Suspense fallback={<PageLoadingFallback />}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/dang-bai" element={<LessonsPage />} />
-          <Route path="/dang-bai/:lessonId" element={<LessonsPage />} />
-          <Route path="/tieng-viet" element={<VietnamesePage />} />
-          <Route path="/tieng-viet/:topicId" element={<VietnamesePage />} />
-          <Route path="/de-mau" element={<ExamsPage />} />
-          <Route path="/de-mau/:examId" element={<ExamsPage />} />
-          <Route path="/luyen-tap" element={<PracticePage />} />
-          <Route path="/on-cap-toc" element={<CramPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <div key={routeGroupKey} className="page-stage">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/dang-bai" element={<LessonsPage />} />
+            <Route path="/dang-bai/:lessonId" element={<LessonsPage />} />
+            <Route path="/tieng-viet" element={<VietnamesePage />} />
+            <Route path="/tieng-viet/:topicId" element={<VietnamesePage />} />
+            <Route path="/de-mau" element={<ExamsPage />} />
+            <Route path="/de-mau/:examId" element={<ExamsPage />} />
+            <Route path="/luyen-tap" element={<PracticePage />} />
+            <Route path="/on-cap-toc" element={<CramPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
       </Suspense>
     </AppShell>
   );
