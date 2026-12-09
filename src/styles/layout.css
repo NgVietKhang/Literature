@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Paper & Ink Design System — App Shell, Grids, Reading Column & Split-Pane
+   Warm Editorial 2.0 — App Shell, Focus Mode, Mobile Bottom Nav & Grids
    ========================================================================== */
 
 .app-shell {
@@ -9,7 +9,7 @@
   background-color: var(--bg-canvas);
 }
 
-/* --- Sidebar Navigation Container --- */
+/* --- Sidebar Navigation Container (248px gọn gàng) --- */
 .app-sidebar {
   position: fixed;
   inset: 0 auto 0 0;
@@ -30,6 +30,7 @@
   inset: 0;
   z-index: var(--z-drawer-backdrop);
   background-color: var(--bg-backdrop);
+  backdrop-filter: blur(2px);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-base) var(--ease-editorial);
@@ -51,16 +52,26 @@
   transition: margin-left var(--dur-slow) var(--ease-editorial);
 }
 
-/* Desktop collapsed sidebar state */
-.app-shell[data-sidebar-collapsed='true'] .app-sidebar {
+/* Desktop collapsed sidebar & Chế độ Tập trung (Focus Mode) */
+.app-shell[data-sidebar-collapsed='true'] .app-sidebar,
+.app-shell[data-focus-mode='true'] .app-sidebar {
   transform: translateX(-100%);
 }
 
-.app-shell[data-sidebar-collapsed='true'] .app-main-column {
+.app-shell[data-sidebar-collapsed='true'] .app-main-column,
+.app-shell[data-focus-mode='true'] .app-main-column {
   margin-left: 0;
 }
 
-/* --- Sticky TopBar --- */
+.app-shell[data-focus-mode='true'] .app-content {
+  max-width: 960px;
+}
+
+.app-shell[data-focus-mode='true'] .app-content--wide {
+  max-width: 1240px;
+}
+
+/* --- Sticky TopBar (54px tinh gọn) --- */
 .app-topbar {
   position: sticky;
   top: 0;
@@ -72,8 +83,8 @@
   gap: var(--space-3);
   padding: 0 var(--space-6);
   background-color: var(--bg-topbar);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -104,9 +115,9 @@
   gap: var(--space-3);
 }
 
-/* --- Editorial Page Masthead --- */
+/* --- Editorial Page Masthead (dịu nhẹ, không nặng nề) --- */
 .page-header {
-  padding-bottom: var(--space-6);
+  padding-bottom: var(--space-5);
   margin-bottom: var(--space-8);
   border-bottom: 1px solid var(--border-hairline);
 }
@@ -120,21 +131,21 @@
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--accent-vermilion-ink);
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .page-eyebrow::before {
   content: '';
   flex: 0 0 auto;
   display: inline-block;
-  width: 18px;
+  width: 14px;
   height: 1.5px;
   margin-top: 0.65em;
   background-color: var(--accent-vermilion);
 }
 
 .page-title {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .page-subtitle {
@@ -157,12 +168,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-top: var(--space-4);
+  margin-top: var(--space-3);
 }
 
-/* --- Section Spacing & Headers --- */
+/* --- Section Spacing & Headers (thoáng rộng Warm Editorial 2.0) --- */
 .section-block {
-  margin-bottom: var(--space-10);
+  margin-bottom: var(--space-12);
 }
 
 .section-block:last-child {
@@ -175,7 +186,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   flex-wrap: wrap;
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .section-heading-left {
@@ -185,12 +196,12 @@
 }
 
 .section-kicker {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--ink-secondary);
+  font-weight: 600;
+  color: var(--ink-muted);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-caps);
 }
 
 /* --- Reading Column & Editorial Grids --- */
@@ -233,13 +244,18 @@
 
 .split-pane-sticky {
   position: sticky;
-  top: calc(var(--topbar-height) + var(--space-5));
-  max-height: calc(100dvh - var(--topbar-height) - var(--space-10));
+  top: calc(var(--topbar-height) + var(--space-4));
+  max-height: calc(100dvh - var(--topbar-height) - var(--space-8));
   overflow-y: auto;
   padding-right: 2px;
 }
 
 .split-pane-mobile-tabs {
+  display: none;
+}
+
+/* --- Mobile Bottom Navigation Shell Hook (chỉ hiện <= 1023px) --- */
+.mobile-bottom-nav {
   display: none;
 }
 
@@ -272,7 +288,7 @@
     background-color: var(--bg-subtle);
     border-radius: var(--radius-md);
     border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-xs);
   }
 
   .split-pane[data-mobile-tab='passage'] .split-pane-right,
@@ -291,9 +307,12 @@
     transform: translateX(0);
   }
 
+  /* Chừa khoảng trống đáy đúng bằng MobileBottomNav để không bao giờ che nội dung */
   .app-main-column,
-  .app-shell[data-sidebar-collapsed='true'] .app-main-column {
+  .app-shell[data-sidebar-collapsed='true'] .app-main-column,
+  .app-shell[data-focus-mode='true'] .app-main-column {
     margin-left: 0;
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
   }
 
   .app-topbar {
@@ -306,6 +325,21 @@
 
   .app-footer {
     padding: var(--space-4) var(--space-5);
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: var(--z-bottom-nav);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    min-height: var(--bottom-nav-height);
+    padding: 4px var(--space-2) calc(4px + env(safe-area-inset-bottom, 0px));
+    background-color: var(--bg-bottom-nav);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border-hairline);
+    box-shadow: 0 -2px 12px hsla(30, 16%, 10%, 0.05);
   }
 }
 
@@ -321,11 +355,15 @@
   }
 
   .page-header {
-    padding-bottom: var(--space-5);
+    padding-bottom: var(--space-4);
     margin-bottom: var(--space-6);
   }
 
   .page-header-row {
     gap: var(--space-4);
+  }
+
+  .section-block {
+    margin-bottom: var(--space-10);
   }
 }

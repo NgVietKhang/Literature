@@ -16,7 +16,7 @@
     <meta name="robots" content="index, follow" />
     <meta name="application-name" content="Đọc hiểu Ngữ văn 12 TP.HCM" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#FAF6EE" />
+    <meta name="theme-color" content="#F7F3EA" />
     <link rel="canonical" href="https://ngvietkhang.github.io/Literature/" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./favicon.svg" />
@@ -80,29 +80,62 @@
       }
     </script>
 
-    <!-- Anti-FOUC Theme Script: áp dụng theme ngay trước khi vẽ DOM -->
+    <!-- Anti-FOUC Reading Preferences Script: áp dụng màu giấy, cỡ chữ, giãn dòng ngay trước khi vẽ DOM -->
     <script>
       (function () {
-        var STORAGE_KEY = 'literature12_tphcm_theme';
+        var PREFS_KEY = 'literature12_tphcm_reading_prefs_v1';
+        var LEGACY_THEME_KEY = 'literature12_tphcm_theme';
+        var THEME_COLORS = {
+          cream: '#F7F3EA',
+          white: '#FAFAFA',
+          dark: '#1B1917',
+        };
+        function normalizeTheme(val) {
+          if (val === 'dark') return 'dark';
+          if (val === 'white') return 'white';
+          if (val === 'cream' || val === 'light') return 'cream';
+          return null;
+        }
         try {
-          var saved = localStorage.getItem(STORAGE_KEY);
+          var prefs = null;
+          var rawPrefs = localStorage.getItem(PREFS_KEY);
+          if (rawPrefs) {
+            prefs = JSON.parse(rawPrefs);
+          }
+          var legacyTheme = localStorage.getItem(LEGACY_THEME_KEY);
           var prefersDark =
             window.matchMedia &&
             window.matchMedia('(prefers-color-scheme: dark)').matches;
+
           var theme =
-            saved === 'dark' || saved === 'light'
-              ? saved
-              : prefersDark
-                ? 'dark'
-                : 'light';
-          document.documentElement.dataset.theme = theme;
-          document.documentElement.style.colorScheme = theme;
+            normalizeTheme(prefs && prefs.theme) ||
+            normalizeTheme(legacyTheme) ||
+            (prefersDark ? 'dark' : 'cream');
+          var fontScale =
+            prefs && (prefs.fontScale === 'sm' || prefs.fontScale === 'md' || prefs.fontScale === 'lg')
+              ? prefs.fontScale
+              : 'md';
+          var lineDensity =
+            prefs && (prefs.lineDensity === 'compact' || prefs.lineDensity === 'airy')
+              ? prefs.lineDensity
+              : 'airy';
+
+          var root = document.documentElement;
+          root.dataset.theme = theme;
+          root.dataset.fontScale = fontScale;
+          root.dataset.lineDensity = lineDensity;
+          root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) {
-            meta.setAttribute('content', theme === 'dark' ? '#1C1A17' : '#FAF6EE');
+            meta.setAttribute('content', THEME_COLORS[theme] || THEME_COLORS.cream);
           }
         } catch (e) {
-          document.documentElement.dataset.theme = 'light';
+          var fallbackRoot = document.documentElement;
+          fallbackRoot.dataset.theme = 'cream';
+          fallbackRoot.dataset.fontScale = 'md';
+          fallbackRoot.dataset.lineDensity = 'airy';
+          fallbackRoot.style.colorScheme = 'light';
         }
       })();
     </script>

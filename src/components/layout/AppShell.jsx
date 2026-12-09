@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react';
-import { DATA_MODE } from '../../data/index.js';
-import { useTheme } from '../../hooks/useTheme.js';
+import { useReadingPreferences } from '../../hooks/useReadingPreferences.js';
 import FloatingExamTimer from '../practice/FloatingExamTimer.jsx';
+import MobileBottomNav from './MobileBottomNav.jsx';
 import SearchModal from './SearchModal.jsx';
 import Sidebar from './Sidebar.jsx';
 import TopBar from './TopBar.jsx';
 
 export default function AppShell({ children, wide = false }) {
-  const { isDark, toggleTheme } = useTheme();
+  const {
+    sidebarCollapsed,
+    toggleSidebarCollapsed,
+    focusMode,
+    setFocusMode,
+  } = useReadingPreferences();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
   // Phím tắt toàn cục Ctrl+K / Cmd+K mở hộp tìm kiếm nhanh
@@ -36,10 +41,15 @@ export default function AppShell({ children, wide = false }) {
     }
   };
 
+  const handleScrollTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div
       className="app-shell"
       data-sidebar-collapsed={sidebarCollapsed ? 'true' : 'false'}
+      data-focus-mode={focusMode ? 'true' : 'false'}
     >
       <a
         href="#main-content"
@@ -63,12 +73,12 @@ export default function AppShell({ children, wide = false }) {
 
       <div className="app-main-column">
         <TopBar
-          isDark={isDark}
-          onToggleTheme={toggleTheme}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           sidebarCollapsed={sidebarCollapsed}
-          onToggleDesktopSidebar={() => setSidebarCollapsed((prev) => !prev)}
+          onToggleDesktopSidebar={toggleSidebarCollapsed}
+          focusMode={focusMode}
+          onExitFocusMode={() => setFocusMode(false)}
         />
 
         <main
@@ -82,15 +92,41 @@ export default function AppShell({ children, wide = false }) {
         </main>
 
         <footer className="app-footer">
-          <span>
-            Cẩm nang Đọc hiểu Ngữ văn 12 — Kỳ thi chung HK1 Sở GD&amp;ĐT TP.HCM
+          <span className="app-footer-info">
+            Cẩm nang Đọc hiểu Ngữ văn 12 — Ôn thi HK1 Sở GD&amp;ĐT TP.HCM
             (2026–2027)
           </span>
-          <span className="font-mono">
-            Paper &amp; Ink UI • data={DATA_MODE}
-          </span>
+          <div className="app-footer-actions">
+            <span className="app-footer-goal">Mục tiêu 5,0/5,0 điểm</span>
+            <button
+              type="button"
+              className="app-footer-top-btn"
+              onClick={handleScrollTop}
+              aria-label="Cuộn lên đầu trang"
+            >
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M10 15V5M5.5 9.5 10 5l4.5 4.5" />
+              </svg>
+              <span>Đầu trang</span>
+            </button>
+          </div>
         </footer>
       </div>
+
+      <MobileBottomNav
+        mobileMenuOpen={mobileMenuOpen}
+        onOpenMore={() => setMobileMenuOpen((prev) => !prev)}
+      />
 
       <FloatingExamTimer />
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
