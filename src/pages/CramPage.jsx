@@ -115,10 +115,11 @@ export default function CramPage() {
       </header>
 
       <div
+        key={activeTool}
         role="tabpanel"
         id={`cram-panel-${activeTool}`}
         aria-labelledby={`cram-tab-${activeTool}`}
-        className="practice-tabpanel cram-tabpanel"
+        className="practice-tabpanel cram-tabpanel panel-reveal"
       >
         {activeTool === 'flashcards' && (
           <FlashcardDeck

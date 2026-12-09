@@ -126,10 +126,11 @@ export default function ExamBlueprintSection({
         {/* 1 khung chi tiết duy nhất cho chặng đang chọn */}
         {activeStage && (
           <div
+            key={activeStage.id}
             id={`blueprint-panel-${activeStage.id}`}
             role="tabpanel"
             aria-labelledby={`blueprint-tab-${activeStage.id}`}
-            className="blueprint-panel"
+            className="blueprint-panel panel-reveal"
             data-tone={activeStage.tone}
           >
             <div className="blueprint-panel-head">

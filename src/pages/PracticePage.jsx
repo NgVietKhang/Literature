@@ -104,10 +104,11 @@ export default function PracticePage() {
       </header>
 
       <div
+        key={activeTab}
         role="tabpanel"
         id={`practice-panel-${activeTab}`}
         aria-labelledby={`practice-tab-${activeTab}`}
-        className="practice-tabpanel"
+        className="practice-tabpanel panel-reveal"
       >
         {activeTab === 'quiz' && <QuickQuiz />}
         {activeTab === 'error' && <ErrorFixer />}

@@ -46,14 +46,14 @@ Sau khi build đạt 0 lỗi, kiểm thử trực quan bằng trình duyệt tr�
 | Khu vực | Tệp / Thư mục chính | Ghi chú quan trọng |
 | :--- | :--- | :--- |
 | Entry & Anti-FOUC | `index.html`, `src/main.jsx`, `src/App.jsx` | Script chống FOUC trong `index.html` áp dụng `data-theme`, `data-font-scale`, `data-line-density` trước first paint. `src/App.jsx` quản lý 6 route + SEO meta động. |
-| Design System & CSS | `src/styles/tokens.css`, `base.css`, `layout.css`, `primitives.css`, `pages/*.css`, `legacy.css` | Xem mục **Kiến trúc CSS & Di trú** bên dưới. `legacy.css` là tệp tạm chứa style trang cũ, sẽ xóa hoàn toàn ở cuối Phase UI-6. |
+| Design System & CSS | `src/styles/tokens.css`, `base.css`, `layout.css`, `primitives.css`, `pages/*.css` | Kiến trúc 8 tệp CSS module thuần (100% Vanilla CSS); `legacy.css` đã được xóa hoàn toàn sau Phase UI-6. |
 | AppShell & Điều hướng | `src/components/layout/AppShell.jsx`, `TopBar.jsx`, `Sidebar.jsx`, `MobileBottomNav.jsx`, `ReadingSettingsPopover.jsx`, `SearchModal.jsx`, `navItems.js` | TopBar `54px` có nút `Aa` chỉnh đọc toàn cục; Sidebar `248px` có thanh tiến độ mảnh; `MobileBottomNav` cố định đáy cho `<= 1023px`; `AppShell` quản lý `data-focus-mode`. |
 | Shared UI Primitives | `src/components/ui/` (`index.js`, `SlideOverDrawer.jsx`, `FormulaBox.jsx`, `ComparisonSplit.jsx`, `ReadingPaper.jsx`, `CollapsibleSection.jsx`, `ScorePill.jsx`, `ProgressRing.jsx`) | Tái sử dụng trước khi viết component mới. `SlideOverDrawer` tự đổi từ Side Drawer (Desktop) sang Bottom Sheet (Mobile). |
 | State Hooks (Store) | `src/hooks/useReadingPreferences.js`, `useTheme.js`, `useStudyProgress.js`, `useExamTimer.js` | Dùng `useSyncExternalStore`. `useTheme.js` là wrapper tương thích ngược của `useReadingPreferences.js`. |
 | 6 Trang ứng dụng | `src/pages/HomePage.jsx` (`/`), `LessonsPage.jsx` (`/dang-bai`), `VietnamesePage.jsx` (`/tieng-viet`), `ExamsPage.jsx` (`/de-mau`), `PracticePage.jsx` (`/luyen-tap`), `CramPage.jsx` (`/on-cap-toc`) | Các component con chia theo thư mục tương ứng trong `src/components/home/`, `lessons/`, `exams/`, `practice/`. |
 | Dữ liệu học thuật | `src/data/` (`index.js`, `overview.js`, `lessonsNhanBiet.js`, `lessonsThongHieu.js`, `lessonsVanDung.js`, `vietnameseTopics.js`, `examsTruyen.js`, `examsTho.js`, `examsNLXH.js`, `practiceBank.js`, `flashcards.js`, `checklist.js`) | **Nguồn sự thật học thuật.** Schema kiểm định tại `src/schemas/contentSchemas.js` và `scripts/validate-data.mjs`. |
-| Tiện ích văn bản | `src/utils/vietnameseText.js` | Chuẩn hóa tiếng Việt không dấu cho tìm kiếm và đếm chữ. |
-| Kế hoạch & Tài liệu | `docs/plans/megaplan-ui-ux-v2.md`, `docs/megaplan-ngu-van-12-doc-hieu.md`, `docs/cam-nang-goc-ngu-van-12-tphcm.md` | Kế hoạch cải tổ giao diện Warm Editorial 2.0 gồm 7 phase độc lập. |
+| Tiện ích văn bản | `src/utils/vietnameseText.js`, `studyRecommender.js` | Chuẩn hóa tiếng Việt không dấu cho tìm kiếm, đếm chữ và gợi ý bước học tiếp theo. |
+| Kế hoạch & Tài liệu | `docs/plans/megaplan-ui-ux-v2.md`, `docs/megaplan-ngu-van-12-doc-hieu.md`, `docs/cam-nang-goc-ngu-van-12-tphcm.md` | Kế hoạch cải tổ giao diện Warm Editorial 2.0 gồm 7 phase độc lập (đã hoàn tất 7/7). |
 
 ---
 
@@ -73,9 +73,8 @@ Phong cách **Sách học thuật hiện đại**: ấm áp, thoáng rộng, ph�
   - **Không lạm dụng `border-left: 3px solid`**; dùng đường kẻ mảnh, chấm màu tinh tế hoặc nền tint siêu nhẹ.
   - Chỉ dùng `JetBrains Mono` cho số liệu, bộ đếm, tỷ lệ, phím tắt — không dùng mono chữ hoa cho tiêu đề hay nhãn nhóm tiếng Việt.
 - **Ngôn ngữ thân thiện học sinh lớp 12:** Tuyệt đối không để lộ thuật ngữ lập trình (`localStorage`, `Namespace`, `data=full`, `Paper & Ink UI`) lên giao diện hiển thị.
-- **Kiến trúc CSS & chiến lược di trú an toàn (Phase UI-1 → UI-6):**
-  - Thứ tự import trong `src/main.jsx`: `tokens.css` → `base.css` → `layout.css` → `primitives.css` → `pages/*.css` → `legacy.css`.
-  - Khi đại tu một trang (UI-2 → UI-6), tạo/cập nhật tệp `src/styles/pages/<page>.css` mới, import vào `src/main.jsx`, và **cắt bỏ phần style cũ tương ứng khỏi `src/styles/legacy.css`**. Đến cuối Phase UI-6, xóa hẳn `legacy.css`.
+- **Kiến trúc CSS 8 module thuần:**
+  - Thứ tự import trong `src/main.jsx`: `tokens.css` → `base.css` → `layout.css` → `primitives.css` → `pages/home.css` → `pages/lessons.css` → `pages/exams.css` → `pages/practice.css`.
 - **Responsive & Accessibility:**
   - Không bao giờ xếp 2 sidebar song song trên cùng màn hình (dùng `SlideOverDrawer` hoặc ẩn `AppSidebar` khi ghim mục lục).
   - Trên Mobile (`<= 1023px`), mọi thanh nổi (như `FloatingExamTimer`) phải né `MobileBottomNav` (`calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 10px)`).
@@ -122,7 +121,7 @@ Quy trình chuẩn cho mọi phiên:
 
 ## Megaplan Warm Editorial 2.0 — Trạng thái các Phase
 
-Kế hoạch chi tiết từng phase nằm tại `docs/plans/megaplan-ui-ux-v2.md`. Khi hoàn tất một phase, **cập nhật dấu `[x]` tại bảng dưới đây và trong `docs/plans/megaplan-ui-ux-v2.md`**, auto-PR & merge vào `main`, rồi in sẵn **Prompt khởi chạy Phase kế tiếp** ở cuối báo cáo.
+Kế hoạch chi tiết từng phase nằm tại `docs/plans/megaplan-ui-ux-v2.md`. Cả 7 phase cải tổ giao diện Warm Editorial 2.0 đã hoàn tất toàn diện.
 
 | Phase | Nội dung chính | Trạng thái |
 | :--- | :--- | :---: |
@@ -132,4 +131,4 @@ Kế hoạch chi tiết từng phase nằm tại `docs/plans/megaplan-ui-ux-v2.m
 | **Phase UI-4** | Phòng Soi 9 Đề mẫu Split-Pane (Workspace Bar 56px + Drawer 9 đề + Rubric làm phẳng + phím tắt) + `src/styles/pages/exams.css` | `[x]` Hoàn tất |
 | **Phase UI-5** | Phòng Luyện tập (Quiz phím tắt + ErrorFixer toàn chiều ngang + Xưởng Câu 5 chống spoiler & Thước đo 8–12 dòng) + `src/styles/pages/practice.css` | `[x]` Hoàn tất |
 | **Phase UI-6** | Trung tâm Ôn cấp tốc 3 Tab (Flashcard 3D tự giãn CSS Grid + Checklist 2 tầng + Đồng hồ sạch jargon) & **Xóa vĩnh viễn `legacy.css`** | `[x]` Hoàn tất |
-| **Phase UI-7** | Đánh bóng vi tương tác, QA toàn diện Desktop/Mobile × 3 Theme × Cỡ chữ lớn, A11y & cập nhật `README.md` | `[ ]` Kế tiếp |
+| **Phase UI-7** | Đánh bóng vi tương tác, QA toàn diện Desktop/Mobile × 3 Theme × Cỡ chữ lớn, A11y & cập nhật `README.md` | `[x]` Hoàn tất |

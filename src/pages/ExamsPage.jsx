@@ -216,10 +216,9 @@ export default function ExamsPage() {
 
   return (
     <div className="exams-page">
-      <h1 className="sr-only">
-        Phòng Soi Đề mẫu Đọc hiểu 5,0 điểm
-        {activeExam ? ` — ${activeExam.title}` : ''}
-      </h1>
+      {!activeExam && (
+        <h1 className="sr-only">Phòng Soi Đề mẫu Đọc hiểu 5,0 điểm</h1>
+      )}
 
       <ExamSelector
         exams={exams}

@@ -78,10 +78,11 @@ export default function GenreMatrixTabs({ matrixGenres, excludedNote, exams }) {
         {/* Khung chi tiết thể loại đang chọn */}
         {activeGenre && (
           <div
+            key={activeGenre.id}
             id={`genre-panel-${activeGenre.id}`}
             role="tabpanel"
             aria-labelledby={`genre-tab-${activeGenre.id}`}
-            className="genre-panel"
+            className="genre-panel panel-reveal"
           >
             <div className="genre-panel-head">
               <div className="meta-inline">

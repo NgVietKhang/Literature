@@ -17,8 +17,8 @@
   --bg-backdrop: hsla(30, 18%, 10%, 0.40);
 
   --ink-primary: hsl(30, 12%, 13%);          /* #25211D */
-  --ink-secondary: hsl(30, 8%, 35%);         /* #605A53 */
-  --ink-muted: hsl(30, 7%, 49%);             /* #857D74 */
+  --ink-secondary: hsl(30, 8%, 34%);         /* #5D5750 */
+  --ink-muted: hsl(30, 8%, 40%);             /* #6E665D — WCAG AA >= 4.5:1 */
   --ink-on-accent: hsl(42, 60%, 99%);
 
   /* Viền mảnh tinh tế, phẳng thoáng */
@@ -27,17 +27,17 @@
   --border-paper: hsla(32, 20%, 24%, 0.13);
 
   /* Accent Học thuật & Chấm bài (độ bão hòa tiết chế, chuẩn WCAG AA/AAA) */
-  --accent-vermilion: hsl(6, 58%, 45%);          /* Đỏ son mực chấm bài */
-  --accent-vermilion-soft: hsla(6, 58%, 45%, 0.085);
+  --accent-vermilion: hsl(6, 58%, 44%);          /* Đỏ son mực chấm bài */
+  --accent-vermilion-soft: hsla(6, 58%, 44%, 0.085);
   --accent-vermilion-ink: hsl(6, 62%, 36%);
 
   --accent-jade: hsl(176, 46%, 27%);             /* Xanh ngọc bích học thuật */
   --accent-jade-soft: hsla(176, 46%, 27%, 0.085);
   --accent-jade-ink: hsl(176, 50%, 22%);
 
-  --accent-ochre: hsl(36, 72%, 39%);             /* Vàng đất phân cấp Thông hiểu */
-  --accent-ochre-soft: hsla(36, 72%, 39%, 0.095);
-  --accent-ochre-ink: hsl(34, 78%, 29%);
+  --accent-ochre: hsl(35, 76%, 34%);             /* Vàng đất phân cấp Thông hiểu (WCAG AA) */
+  --accent-ochre-soft: hsla(35, 76%, 34%, 0.095);
+  --accent-ochre-ink: hsl(34, 78%, 28%);
 
   /* Semantic borders & surface tints (thay thế mọi hsla hardcode) */
   --border-jade: hsla(176, 46%, 30%, 0.24);
@@ -172,24 +172,24 @@
   --bg-backdrop: hsla(24, 14%, 10%, 0.36);
 
   --ink-primary: hsl(24, 10%, 12%);          /* #221F1D */
-  --ink-secondary: hsl(24, 6%, 36%);         /* #625C58 */
-  --ink-muted: hsl(24, 5%, 52%);             /* #8A8480 */
+  --ink-secondary: hsl(24, 6%, 35%);         /* #5E5854 */
+  --ink-muted: hsl(24, 6%, 42%);             /* #716B66 — WCAG AA >= 4.5:1 */
   --ink-on-accent: hsl(0, 0%, 100%);
 
   --border-hairline: hsla(24, 10%, 15%, 0.09);
   --border-strong: hsla(24, 10%, 15%, 0.19);
   --border-paper: hsla(24, 10%, 15%, 0.12);
 
-  --accent-vermilion: hsl(6, 62%, 46%);
-  --accent-vermilion-soft: hsla(6, 62%, 46%, 0.08);
+  --accent-vermilion: hsl(6, 62%, 45%);
+  --accent-vermilion-soft: hsla(6, 62%, 45%, 0.08);
   --accent-vermilion-ink: hsl(6, 66%, 38%);
 
   --accent-jade: hsl(175, 50%, 26%);
   --accent-jade-soft: hsla(175, 50%, 26%, 0.08);
   --accent-jade-ink: hsl(175, 54%, 21%);
 
-  --accent-ochre: hsl(35, 76%, 39%);
-  --accent-ochre-soft: hsla(35, 76%, 39%, 0.09);
+  --accent-ochre: hsl(34, 78%, 35%);
+  --accent-ochre-soft: hsla(34, 78%, 35%, 0.09);
   --accent-ochre-ink: hsl(33, 80%, 29%);
 
   --border-jade: hsla(175, 50%, 28%, 0.24);
@@ -232,25 +232,25 @@
   --bg-backdrop: hsla(30, 12%, 4%, 0.68);
 
   --ink-primary: hsl(38, 22%, 90%);          /* #EAE5DC */
-  --ink-secondary: hsl(35, 11%, 70%);        /* #B9B3A9 */
-  --ink-muted: hsl(34, 8%, 55%);             /* #938C82 */
+  --ink-secondary: hsl(35, 11%, 71%);        /* #BCB6AC */
+  --ink-muted: hsl(34, 10%, 60%);            /* #A39B90 — WCAG AA >= 4.8:1 */
   --ink-on-accent: hsl(30, 10%, 10%);
 
   --border-hairline: hsla(38, 22%, 90%, 0.09);
   --border-strong: hsla(38, 22%, 90%, 0.20);
   --border-paper: hsla(38, 20%, 86%, 0.12);
 
-  --accent-vermilion: hsl(8, 64%, 62%);
-  --accent-vermilion-soft: hsla(8, 64%, 62%, 0.14);
-  --accent-vermilion-ink: hsl(8, 72%, 72%);
+  --accent-vermilion: hsl(8, 68%, 65%);
+  --accent-vermilion-soft: hsla(8, 68%, 65%, 0.14);
+  --accent-vermilion-ink: hsl(8, 74%, 74%);
 
-  --accent-jade: hsl(174, 38%, 52%);
-  --accent-jade-soft: hsla(174, 38%, 52%, 0.14);
-  --accent-jade-ink: hsl(174, 46%, 66%);
+  --accent-jade: hsl(174, 40%, 54%);
+  --accent-jade-soft: hsla(174, 40%, 54%, 0.14);
+  --accent-jade-ink: hsl(174, 48%, 68%);
 
-  --accent-ochre: hsl(38, 70%, 57%);
-  --accent-ochre-soft: hsla(38, 70%, 57%, 0.14);
-  --accent-ochre-ink: hsl(38, 78%, 70%);
+  --accent-ochre: hsl(38, 70%, 58%);
+  --accent-ochre-soft: hsla(38, 70%, 58%, 0.14);
+  --accent-ochre-ink: hsl(38, 78%, 72%);
 
   --border-jade: hsla(174, 42%, 56%, 0.30);
   --border-ochre: hsla(38, 70%, 58%, 0.30);
