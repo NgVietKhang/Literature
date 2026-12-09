@@ -9,13 +9,15 @@
  * - Phase 4: nối trọn bộ dữ liệu thật cho 4 Chuyên đề Tiếng Việt (`vietnameseTopics.js`),
  *   Checklist 3 phút (`checklist.js`), Ngân hàng Luyện tập & Xưởng Câu 5 (`practiceBank.js`) và
  *   toàn bộ bộ thẻ lật (`flashcards.js`, đã gồm `flashcardsTiengViet`).
- * - Phase 5 (hiện tại): thay thế hoàn toàn `seedExams` bằng bộ 3 đề Đọc hiểu mẫu Nhóm 1: TRUYỆN
+ * - Phase 5: thay thế hoàn toàn `seedExams` bằng bộ 3 đề Đọc hiểu mẫu Nhóm 1: TRUYỆN
  *   (`examsTruyen.js`), đồng bộ tự động hai chiều `relatedExamIds` trên `lessons` và `vietnameseTopics`.
- * - Phase 6 → Phase 7: bổ sung 3 đề Thơ (`examsTho.js`) và 3 đề Nghị luận xã hội (`examsNLXH.js`)
- *   để hoàn thiện đủ 9 đề mẫu tới `DATA_MODE = 'full'`.
+ * - Phase 6 (hiện tại): nối thêm bộ 3 đề Đọc hiểu mẫu Nhóm 2: THƠ (`examsTho.js`),
+ *   nâng tổng số đề mẫu lên 6 đề (3 Truyện + 3 Thơ) với đồng bộ tự động hai chiều `relatedExamIds`.
+ * - Phase 7: bổ sung 3 đề Nghị luận xã hội (`examsNLXH.js`) để hoàn thiện đủ 9 đề mẫu tới `DATA_MODE = 'full'`.
  */
 
 import { checklist as checklistData } from './checklist.js';
+import { examsTho } from './examsTho.js';
 import { examsTruyen } from './examsTruyen.js';
 import { flashcards as authoredFlashcards } from './flashcards.js';
 import { lessonsNhanBiet } from './lessonsNhanBiet.js';
@@ -25,10 +27,10 @@ import { overview as overviewData } from './overview.js';
 import { practiceBank as practiceBankData } from './practiceBank.js';
 import { vietnameseTopics as authoredVietnameseTopics } from './vietnameseTopics.js';
 
-export const DATA_MODE = 'phase-5';
+export const DATA_MODE = 'phase-6';
 
 const allAuthoredLessons = [...lessonsNhanBiet, ...lessonsThongHieu, ...lessonsVanDung];
-const allAuthoredExams = [...examsTruyen];
+const allAuthoredExams = [...examsTruyen, ...examsTho];
 
 // Đồng bộ tự động 100% đối xứng hai chiều `relatedExamIds` theo `linkedLessonIds`
 // và `hasVietnameseTopic` khai báo trong các đề thi mẫu.
