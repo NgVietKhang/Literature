@@ -3,7 +3,7 @@
 > **Dự án:** Website học & luyện thi **Đọc hiểu Ngữ văn 12 — Sở GD&ĐT TP.HCM (Mục tiêu 5,0/5,0 điểm)**  
 > **Kho mã nguồn:** [`/home/antigravity/NgVietKhang/Literature`](file:///home/antigravity/NgVietKhang/Literature) (nhánh `main`)  
 > **Định hướng đã chốt:** **Warm Editorial 2.0** (*Sách học thuật hiện đại* — Giấy kem / Giấy trắng / Đọc đêm) · Cải tổ mạnh bố cục & luồng học · Tối ưu đồng đều **Desktop + Mobile** · **100% Vanilla CSS** · **Không mất bất kỳ nội dung học thuật nào**  
-> **Trạng thái hiện tại:** Phase UI-1 → Phase UI-4 đã hoàn tất (`[x]`). Đang sẵn sàng khởi chạy **Phase UI-5** (cập nhật bảng trạng thái trong `AGENTS.md` và đầu tệp này sau mỗi phase).
+> **Trạng thái hiện tại:** Phase UI-1 → Phase UI-5 đã hoàn tất (`[x]`). Đang sẵn sàng khởi chạy **Phase UI-6** (cập nhật bảng trạng thái trong `AGENTS.md` và đầu tệp này sau mỗi phase).
 
 ## 0. Trạng thái Tiến độ 7 Phase
 
@@ -11,7 +11,7 @@
 - [x] **Phase UI-2** — Trang Tổng quan (`HomePage`) tinh gọn & `SearchModal 2.0`
 - [x] **Phase UI-3** — Thư viện 20 Dạng (`LessonsPage`) & 4 Chuyên đề Tiếng Việt (`VietnamesePage`)
 - [x] **Phase UI-4** — Phòng Soi 9 Đề mẫu Split-Pane (`ExamsPage`)
-- [ ] **Phase UI-5** — Phòng Luyện tập (`PracticePage`: Quiz, Sửa lỗi TV, Xưởng viết Câu 5)
+- [x] **Phase UI-5** — Phòng Luyện tập (`PracticePage`: Quiz, Sửa lỗi TV, Xưởng viết Câu 5)
 - [ ] **Phase UI-6** — Trung tâm Ôn cấp tốc 3 Tab (`CramPage`), Flashcard 3D tự giãn & Xóa `legacy.css`
 - [ ] **Phase UI-7** — Đánh bóng Vi tương tác, QA Toàn diện (Desktop/Mobile × 3 Theme) & Tối ưu
 

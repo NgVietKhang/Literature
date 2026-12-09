@@ -3,22 +3,21 @@ import { Link } from 'react-router-dom';
 import { practiceBank } from '../../data/index.js';
 import { useStudyProgress } from '../../hooks/useStudyProgress.js';
 import { VIETNAMESE_TOPIC_LABELS } from '../../utils/vietnameseText.js';
-import ScorePill from '../ui/ScorePill.jsx';
+import { SlideOverDrawer } from '../ui/index.js';
 
 const TOPIC_FILTERS = [
-  { id: 'all', label: 'Tất cả (16)' },
-  { id: 'fix-focus', label: 'Trọng tâm Sửa câu: Logic & Mơ hồ (8)' },
-  { id: 'loi-logic', label: 'Lỗi logic (4)' },
-  { id: 'cau-mo-ho', label: 'Câu mơ hồ (4)' },
-  { id: 'noi-mia', label: 'Nói mỉa (4)' },
-  { id: 'nghich-ngu', label: 'Nghịch ngữ (4)' },
+  { id: 'all', label: 'Tất cả 16', count: 16 },
+  { id: 'loi-logic', label: 'Lỗi logic', count: 4 },
+  { id: 'cau-mo-ho', label: 'Câu mơ hồ', count: 4 },
+  { id: 'noi-mia', label: 'Nói mỉa', count: 4 },
+  { id: 'nghich-ngu', label: 'Nghịch ngữ', count: 4 },
 ];
 
 const TOPIC_TONES = {
   'loi-logic': 'vermilion',
   'cau-mo-ho': 'ochre',
   'noi-mia': 'jade',
-  'nghich-ngu': 'thong-hieu',
+  'nghich-ngu': 'ochre',
 };
 
 export default function ErrorFixer() {
@@ -29,23 +28,18 @@ export default function ErrorFixer() {
     resetErrorFixProgress,
   } = useStudyProgress();
 
-  const [filterId, setFilterId] = useState('fix-focus');
+  // Mặc định hiển thị đủ 16 bài theo thiết kế Phase UI-5
+  const [filterId, setFilterId] = useState('all');
   const [activeId, setActiveId] = useState(
-    () =>
-      practiceBank.errorFixExercises.find((e) => e.topicId === 'loi-logic')?.id ??
-      practiceBank.errorFixExercises[0]?.id,
+    () => practiceBank.errorFixExercises[0]?.id ?? '',
   );
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [showHints, setShowHints] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
 
   const filteredExercises = useMemo(() => {
     const all = practiceBank.errorFixExercises;
     if (filterId === 'all') return all;
-    if (filterId === 'fix-focus') {
-      return all.filter(
-        (item) => item.topicId === 'loi-logic' || item.topicId === 'cau-mo-ho',
-      );
-    }
     return all.filter((item) => item.topicId === filterId);
   }, [filterId]);
 
@@ -57,7 +51,8 @@ export default function ErrorFixer() {
   const activeIndex = activeExercise
     ? filteredExercises.findIndex((item) => item.id === activeExercise.id)
     : -1;
-  const prevExercise = activeIndex > 0 ? filteredExercises[activeIndex - 1] : null;
+  const prevExercise =
+    activeIndex > 0 ? filteredExercises[activeIndex - 1] : null;
   const nextExercise =
     activeIndex >= 0 && activeIndex < filteredExercises.length - 1
       ? filteredExercises[activeIndex + 1]
@@ -77,6 +72,7 @@ export default function ErrorFixer() {
   const handleSelectExercise = (nextId) => {
     setActiveId(nextId);
     setShowHints(false);
+    setDrawerOpen(false);
     const saved = progress.errorFixes[nextId];
     setShowComparison(
       Boolean(saved?.checkedCriteriaIndexes?.length > 0 || saved?.completed),
@@ -86,137 +82,183 @@ export default function ErrorFixer() {
   const handleFilterChange = (nextFilter) => {
     setFilterId(nextFilter);
     setShowHints(false);
-    setShowComparison(false);
+    const nextList =
+      nextFilter === 'all'
+        ? practiceBank.errorFixExercises
+        : practiceBank.errorFixExercises.filter(
+            (item) => item.topicId === nextFilter,
+          );
+    if (nextList.length > 0 && !nextList.some((item) => item.id === activeId)) {
+      const firstId = nextList[0].id;
+      setActiveId(firstId);
+      const saved = progress.errorFixes[firstId];
+      setShowComparison(
+        Boolean(saved?.checkedCriteriaIndexes?.length > 0 || saved?.completed),
+      );
+    }
   };
 
+  if (!activeExercise) return null;
+
   const isSentenceRewrite =
-    activeExercise?.topicId === 'loi-logic' ||
-    activeExercise?.topicId === 'cau-mo-ho';
+    activeExercise.topicId === 'loi-logic' ||
+    activeExercise.topicId === 'cau-mo-ho';
+  const topicLabel =
+    VIETNAMESE_TOPIC_LABELS[activeExercise.topicId] ?? activeExercise.topicId;
+  const topicTone = TOPIC_TONES[activeExercise.topicId] ?? 'ochre';
+
+  const criteriaTotal = activeExercise.checklistCriteria.length;
+  const criteriaChecked = checkedIndexes.length;
+  const criteriaPercent =
+    criteriaTotal > 0 ? Math.round((criteriaChecked / criteriaTotal) * 100) : 0;
+
+  const draftWordCount = userDraft.trim()
+    ? userDraft.trim().split(/\s+/).filter(Boolean).length
+    : 0;
 
   return (
-    <div className="editorial-stack editorial-stack--lg practice-panel">
-      {/* Thanh tiêu đề & bộ lọc 16 bài tập Tiếng Việt */}
-      <section className="paper-card practice-toolbar" aria-label="Bộ lọc bài tập Tiếng Việt">
-        <div className="practice-toolbar-head">
-          <div>
-            <span className="section-kicker">
-              Thực hành Phụ lục 6 • Tự gõ câu sửa trọn vẹn &amp; đối chiếu tiêu chí Sở
+    <div className="efix-root">
+      {/* Thanh điều hướng bài gọn giải phóng toàn bộ chiều ngang làm bài */}
+      <div className="practice-workspace-bar" role="region" aria-label="Điều hướng bài sửa lỗi Tiếng Việt">
+        <div className="practice-bar-left">
+          <button
+            type="button"
+            className="practice-drawer-trigger"
+            onClick={() => setDrawerOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={drawerOpen}
+          >
+            <span
+              className="practice-status-dot"
+              data-tone={isCompleted ? 'jade' : userDraft.trim() ? 'ochre' : topicTone}
+              aria-hidden="true"
+            />
+            <span className="practice-trigger-index font-mono">
+              Bài {String(activeIndex + 1).padStart(2, '0')}/
+              {String(filteredExercises.length).padStart(2, '0')}
             </span>
-            <h2 className="practice-panel-title">
-              Sửa lỗi Logic, Câu mơ hồ &amp; Phân tích Tiếng Việt
-            </h2>
-          </div>
-          <ScorePill
-            label="Đã đạt chuẩn"
-            points={`${totalCompleted}/${practiceBank.errorFixExercises.length}`}
-            tone="jade"
-            size="sm"
-          />
-        </div>
-
-        <div className="practice-mode-pills" role="tablist" aria-label="Lọc theo chuyên đề Tiếng Việt">
-          {TOPIC_FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              role="tab"
-              aria-selected={filterId === f.id}
-              className="practice-mode-pill"
-              data-active={filterId === f.id ? 'true' : 'false'}
-              onClick={() => handleFilterChange(f.id)}
+            <span className="practice-trigger-sep" aria-hidden="true">
+              ·
+            </span>
+            <span className="practice-trigger-title">
+              {topicLabel}: {activeExercise.subType}
+            </span>
+            <svg
+              className="practice-trigger-chevron"
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
-              {f.label}
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </button>
+
+          <div className="practice-bar-arrows">
+            <button
+              type="button"
+              className="btn-icon practice-arrow-btn"
+              disabled={!prevExercise}
+              onClick={() => prevExercise && handleSelectExercise(prevExercise.id)}
+              aria-label="Bài trước"
+              title="Bài trước"
+            >
+              ←
             </button>
-          ))}
+            <button
+              type="button"
+              className="btn-icon practice-arrow-btn"
+              disabled={!nextExercise}
+              onClick={() => nextExercise && handleSelectExercise(nextExercise.id)}
+              aria-label="Bài tiếp theo"
+              title="Bài tiếp theo"
+            >
+              →
+            </button>
+          </div>
         </div>
-      </section>
 
-      {activeExercise && (
-        <div className="error-fixer-layout">
-          {/* Danh sách bài bên trái */}
-          <aside className="paper-card error-fixer-rail" aria-label="Danh sách bài thực hành Tiếng Việt">
-            <div className="error-fixer-rail-head">
-              <span className="section-kicker">
-                Danh sách ({filteredExercises.length} bài)
+        <div className="practice-bar-right">
+          <span
+            className="practice-progress-chip font-mono"
+            data-tone={totalCompleted > 0 ? 'jade' : 'neutral'}
+          >
+            Đạt {totalCompleted}/{practiceBank.errorFixExercises.length}
+          </span>
+          <Link
+            to={`/tieng-viet/${activeExercise.topicId}`}
+            className="btn btn-ghost btn-sm practice-theory-link"
+          >
+            Lý thuyết →
+          </Link>
+        </div>
+      </div>
+
+      {/* Không gian làm bài toàn chiều ngang theo dòng chảy 3 bước tự nhiên */}
+      <article className="paper-card efix-workspace">
+        {/* Bước 1: Đề bài & Câu gốc cỡ Lora thoáng */}
+        <section className="efix-step" aria-label="Bước 1: Đề bài và câu gốc">
+          <div className="efix-step-head">
+            <span className="efix-step-num font-mono">01</span>
+            <div className="meta-inline">
+              <span className={`meta-inline-item--${topicTone}`}>
+                {topicLabel}
               </span>
+              <span className="meta-inline-sep" aria-hidden="true">
+                ·
+              </span>
+              <span>{activeExercise.subType}</span>
+              {isCompleted && (
+                <>
+                  <span className="meta-inline-sep" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="meta-inline-item--jade">✓ Đã đạt chuẩn</span>
+                </>
+              )}
             </div>
-            <ul className="error-fixer-list">
-              {filteredExercises.map((item, idx) => {
-                const entry = progress.errorFixes[item.id];
-                const isActive = item.id === activeExercise.id;
-                const hasDraft = Boolean(entry?.draft?.trim());
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      className="error-fixer-item"
-                      data-active={isActive ? 'true' : 'false'}
-                      data-completed={entry?.completed ? 'true' : 'false'}
-                      onClick={() => handleSelectExercise(item.id)}
-                    >
-                      <span className="error-fixer-item-top">
-                        <span className="font-mono error-fixer-item-num">
-                          #{String(idx + 1).padStart(2, '0')}
-                        </span>
-                        <span className="error-fixer-topic-tag">
-                          {VIETNAMESE_TOPIC_LABELS[item.topicId] ?? item.topicId}
-                        </span>
-                        {entry?.completed ? (
-                          <span className="mastery-mini-badge mastery-mini-badge--done">
-                            ✓ Đạt
-                          </span>
-                        ) : hasDraft ? (
-                          <span className="mastery-mini-badge mastery-mini-badge--draft">
-                            Có nháp
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="error-fixer-item-title">{item.subType}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </aside>
+          </div>
 
-          {/* Không gian làm bài & so sánh song song */}
-          <article className="paper-card error-fixer-workspace editorial-stack">
-            <header className="error-fixer-head">
-              <div className="quiz-card-badges">
-                <ScorePill
-                  label={
-                    VIETNAMESE_TOPIC_LABELS[activeExercise.topicId] ??
-                    activeExercise.topicId
-                  }
-                  tone={TOPIC_TONES[activeExercise.topicId] ?? 'ochre'}
-                  size="sm"
-                />
-                <span className="meta-tag">{activeExercise.subType}</span>
-                {isCompleted && (
-                  <ScorePill label="✓ Đã hoàn thành" tone="jade" size="sm" />
-                )}
-              </div>
+          <h2 className="efix-prompt">{activeExercise.prompt}</h2>
 
-              <Link
-                to={`/tieng-viet/${activeExercise.topicId}`}
-                className="btn btn-ghost btn-sm"
+          <div
+            className="efix-source-box"
+            data-kind={isSentenceRewrite ? 'rewrite' : 'analysis'}
+          >
+            <span className="efix-source-label">
+              {isSentenceRewrite ? 'Câu gốc có lỗi' : 'Ngữ liệu cần phân tích'}
+            </span>
+            <p className="efix-source-text">“{activeExercise.faultySentence}”</p>
+          </div>
+        </section>
+
+        {/* Bước 2: Khung tự gõ câu sửa + Gợi ý bắt bệnh gọn ở góc */}
+        <section className="efix-step" aria-label="Bước 2: Tự viết câu sửa">
+          <div className="efix-editor-head">
+            <div className="efix-step-head">
+              <span className="efix-step-num font-mono">02</span>
+              <label
+                htmlFor={`error-fix-input-${activeExercise.id}`}
+                className="efix-editor-label"
               >
-                Xem lý thuyết chuyên đề →
-              </Link>
-            </header>
-
-            <div className="error-fixer-prompt-box">
-              <p className="error-fixer-prompt">{activeExercise.prompt}</p>
-              <div className="error-fixer-sentence">
-                <span className="error-fixer-sentence-label">
-                  {isSentenceRewrite ? 'Câu gốc có lỗi:' : 'Ngữ liệu cần phân tích:'}
-                </span>
-                <p>“{activeExercise.faultySentence}”</p>
-              </div>
+                {isSentenceRewrite
+                  ? 'Chẩn đoán lỗi & viết lại trọn vẹn câu sửa'
+                  : 'Viết câu trả lời phân tích đầy đủ'}
+              </label>
             </div>
 
-            {/* Gợi ý từng bước (ẩn mặc định để tự tư duy) */}
-            <div className="error-fixer-hints-wrap">
+            <div className="efix-editor-tools">
+              <span
+                className="practice-autosave"
+                data-saved={userDraft.trim() ? 'true' : 'false'}
+              >
+                {userDraft.trim() ? '✓ Đã tự động lưu' : 'Tự động lưu khi gõ'}
+              </span>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -224,183 +266,276 @@ export default function ErrorFixer() {
                 aria-expanded={showHints}
               >
                 {showHints
-                  ? 'Ẩn gợi ý cách bắt bệnh'
-                  : `Mở gợi ý bắt bệnh (${activeExercise.hints.length})`}
+                  ? 'Ẩn gợi ý'
+                  : `Gợi ý bắt bệnh (${activeExercise.hints.length})`}
               </button>
+            </div>
+          </div>
 
-              {showHints && (
-                <ul className="bullet-list error-fixer-hints-list">
-                  {activeExercise.hints.map((hint, hIdx) => (
-                    <li key={hIdx}>{hint}</li>
-                  ))}
-                </ul>
-              )}
+          {showHints && (
+            <div className="efix-hints-box">
+              <ul className="bullet-list">
+                {activeExercise.hints.map((hint, hIdx) => (
+                  <li key={hIdx}>{hint}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <textarea
+            id={`error-fix-input-${activeExercise.id}`}
+            className="practice-textarea"
+            rows={5}
+            value={userDraft}
+            onChange={(e) =>
+              updateErrorFixDraft(activeExercise.id, e.target.value)
+            }
+            placeholder={
+              isSentenceRewrite
+                ? 'Ví dụ: Lỗi logic (...) vì... → Câu sửa hoàn chỉnh: ... (nhớ viết trọn câu đủ chủ – vị – dấu chấm!)'
+                : 'Chỉ ra cụm từ ngữ trong ngoặc kép "..." + nêu đủ 3 lớp tác dụng...'
+            }
+          />
+
+          <div className="efix-action-row">
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => setShowComparison((prev) => !prev)}
+            >
+              {showComparison
+                ? 'Ẩn phần đối chiếu đáp án'
+                : 'Đối chiếu đáp án chuẩn Sở & Tự rà tiêu chí →'}
+            </button>
+
+            {(userDraft.trim() || checkedIndexes.length > 0) && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  resetErrorFixProgress(activeExercise.id);
+                  setShowComparison(false);
+                }}
+              >
+                Làm lại bài này
+              </button>
+            )}
+          </div>
+        </section>
+
+        {/* Bước 3: Đối chiếu 2 cột Bài của bạn vs Đáp án chuẩn Sở + Checklist tiêu chí */}
+        {showComparison && (
+          <section
+            className="efix-step efix-step--compare"
+            aria-label="Bước 3: Đối chiếu đáp án và rà tiêu chí"
+          >
+            <div className="efix-step-head">
+              <span className="efix-step-num font-mono">03</span>
+              <h3 className="efix-compare-title">
+                Đối chiếu đáp án chuẩn Sở &amp; Tự rà tiêu chí
+              </h3>
             </div>
 
-            {/* Khung tự gõ câu sửa hoàn chỉnh */}
-            <div className="editorial-stack">
-              <div className="editor-label-row">
-                <label
-                  htmlFor={`error-fix-input-${activeExercise.id}`}
-                  className="editor-label"
+            <div className="efix-compare-grid">
+              <div className="efix-compare-col">
+                <div className="efix-compare-col-head">
+                  <span className="efix-compare-col-label">Bài của bạn</span>
+                  <span className="efix-compare-meta font-mono">
+                    {draftWordCount > 0 ? `${draftWordCount} chữ` : 'Chưa nhập'}
+                  </span>
+                </div>
+                <p className="efix-compare-body">
+                  {userDraft.trim() ||
+                    'Bạn chưa nhập câu sửa. Hãy tự gõ câu trả lời ở Bước 2 rồi đối chiếu với cột bên phải.'}
+                </p>
+              </div>
+
+              <div className="efix-compare-col efix-compare-col--model">
+                <div className="efix-compare-col-head">
+                  <span className="efix-compare-col-label efix-compare-col-label--jade">
+                    Đáp án chuẩn Sở
+                  </span>
+                  <span className="efix-model-tag">Trọn điểm</span>
+                </div>
+                <p
+                  className="efix-compare-body"
+                  style={{ whiteSpace: 'pre-line' }}
                 >
-                  {isSentenceRewrite
-                    ? 'Tự gõ chẩn đoán lỗi & VIẾT LẠI TRỌN VẸN câu đã sửa:'
-                    : 'Tự gõ câu trả lời phân tích đầy đủ 4 bước:'}
-                </label>
-                <span className="editor-autosave-tag font-mono">
-                  {userDraft.trim() ? '✓ Tự động lưu vào localStorage' : 'Nháp trống'}
+                  {activeExercise.modelAnswer}
+                </p>
+              </div>
+            </div>
+
+            <div className="editorial-note editorial-note--ochre">
+              <div>
+                <span className="editorial-note-label">Lưu ý giám khảo:</span>
+                {activeExercise.analysis}
+              </div>
+            </div>
+
+            {/* Checklist tiêu chí kèm thanh hoàn thành X/Y tiêu chí */}
+            <div className="efix-checklist">
+              <div className="efix-checklist-head">
+                <div>
+                  <h4 className="efix-checklist-title">
+                    Tự rà tiêu chí bắt buộc
+                  </h4>
+                  <p className="efix-checklist-sub">
+                    Tick đủ {criteriaTotal} tiêu chí để đánh dấu đạt chuẩn bài này
+                  </p>
+                </div>
+                <span
+                  className="efix-checklist-count font-mono"
+                  data-complete={isCompleted ? 'true' : 'false'}
+                >
+                  {criteriaChecked}/{criteriaTotal} tiêu chí
                 </span>
               </div>
 
-              <textarea
-                id={`error-fix-input-${activeExercise.id}`}
-                className="editorial-textarea"
-                rows={5}
-                value={userDraft}
-                onChange={(e) =>
-                  updateErrorFixDraft(activeExercise.id, e.target.value)
-                }
-                placeholder={
-                  isSentenceRewrite
-                    ? 'Ví dụ: Lỗi logic (...) vì... → Câu sửa hoàn chỉnh: ... (nhớ viết trọn câu đủ chủ – vị – dấu chấm!)'
-                    : 'Chỉ ra cụm từ ngữ trong ngoặc kép "..." + nêu đủ 3 lớp tác dụng...'
-                }
-              />
+              <div
+                className="efix-checklist-track"
+                role="progressbar"
+                aria-valuenow={criteriaChecked}
+                aria-valuemin={0}
+                aria-valuemax={criteriaTotal}
+                aria-label="Tiến độ hoàn thành tiêu chí"
+              >
+                <div
+                  className="efix-checklist-fill"
+                  data-complete={isCompleted ? 'true' : 'false'}
+                  style={{ width: `${criteriaPercent}%` }}
+                />
+              </div>
 
-              <div className="error-fixer-action-row">
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => setShowComparison((prev) => !prev)}
-                >
-                  {showComparison
-                    ? 'Ẩn phần đối chiếu đáp án mẫu'
-                    : 'So sánh song song với đáp án mẫu & Checklist →'}
-                </button>
+              <ul className="efix-checklist-items">
+                {activeExercise.checklistCriteria.map((criterion, cIdx) => {
+                  const checked = checkedIndexes.includes(cIdx);
+                  return (
+                    <li key={cIdx}>
+                      <label
+                        className="efix-check-row"
+                        data-checked={checked ? 'true' : 'false'}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            toggleErrorFixCriterion(
+                              activeExercise.id,
+                              cIdx,
+                              criteriaTotal,
+                            )
+                          }
+                        />
+                        <span>{criterion}</span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </section>
+        )}
 
-                {(userDraft.trim() || checkedIndexes.length > 0) && (
+        {/* Điều hướng bài trước / tiếp */}
+        <footer className="efix-footer">
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={!prevExercise}
+            onClick={() => prevExercise && handleSelectExercise(prevExercise.id)}
+          >
+            ← Bài trước
+          </button>
+          <span className="font-mono efix-footer-pos">
+            Bài {String(activeIndex + 1).padStart(2, '0')} /{' '}
+            {String(filteredExercises.length).padStart(2, '0')}
+          </span>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={!nextExercise}
+            onClick={() => nextExercise && handleSelectExercise(nextExercise.id)}
+          >
+            Bài tiếp →
+          </button>
+        </footer>
+      </article>
+
+      {/* Ngăn kéo chọn 16 bài lọc theo 4 chuyên đề */}
+      <SlideOverDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title="16 Bài thực hành Tiếng Việt"
+        subtitle={`Phụ lục 6 · Đã đạt chuẩn ${totalCompleted}/${practiceBank.errorFixExercises.length} bài`}
+        side="right"
+        size="md"
+      >
+        <div className="practice-drawer-content">
+          <div
+            className="practice-drawer-filters"
+            role="tablist"
+            aria-label="Lọc theo 4 chuyên đề Tiếng Việt"
+          >
+            {TOPIC_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={filterId === f.id}
+                className="pquiz-filter-pill"
+                data-active={filterId === f.id ? 'true' : 'false'}
+                onClick={() => handleFilterChange(f.id)}
+              >
+                <span>{f.label}</span>
+                {f.id !== 'all' && (
+                  <span className="pquiz-filter-count font-mono">{f.count}</span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          <ul className="practice-drawer-list">
+            {filteredExercises.map((item, idx) => {
+              const entry = progress.errorFixes[item.id];
+              const isActive = item.id === activeExercise.id;
+              const hasDraft = Boolean(entry?.draft?.trim());
+              const itemTopic =
+                VIETNAMESE_TOPIC_LABELS[item.topicId] ?? item.topicId;
+
+              return (
+                <li key={item.id}>
                   <button
                     type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => {
-                      resetErrorFixProgress(activeExercise.id);
-                      setShowComparison(false);
-                    }}
+                    className="practice-drawer-item"
+                    data-active={isActive ? 'true' : 'false'}
+                    onClick={() => handleSelectExercise(item.id)}
                   >
-                    Làm lại bài này
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* So sánh song song + Checklist tiêu chí bắt buộc */}
-            {showComparison && (
-              <div className="error-fixer-compare-section editorial-stack">
-                <div className="editorial-grid editorial-grid--2">
-                  <div className="compare-pane compare-pane--user">
-                    <div className="compare-pane-head">
-                      <span className="compare-pane-kicker">Bài viết của bạn</span>
-                      <span className="font-mono text-secondary" style={{ fontSize: 'var(--text-xs)' }}>
-                        {userDraft.trim()
-                          ? `${userDraft.trim().split(/\s+/).length} chữ`
-                          : 'Chưa nhập'}
+                    <div className="practice-drawer-item-top">
+                      <span className="practice-drawer-num font-mono">
+                        #{String(idx + 1).padStart(2, '0')}
                       </span>
+                      <span className="practice-drawer-topic">{itemTopic}</span>
+                      {entry?.completed ? (
+                        <span className="practice-drawer-status practice-drawer-status--done">
+                          ✓ Đạt
+                        </span>
+                      ) : hasDraft ? (
+                        <span className="practice-drawer-status practice-drawer-status--draft">
+                          Có nháp
+                        </span>
+                      ) : null}
                     </div>
-                    <p className="compare-pane-body">
-                      {userDraft.trim() ||
-                        'Bạn chưa nhập câu sửa. Hãy tự gõ câu trả lời phía trên rồi đối chiếu với cột bên phải.'}
-                    </p>
-                  </div>
-
-                  <div className="compare-pane compare-pane--model">
-                    <div className="compare-pane-head">
-                      <span className="compare-pane-kicker">Đáp án mẫu đạt trọn điểm</span>
-                      <ScorePill label="Chuẩn Sở" tone="jade" size="sm" />
-                    </div>
-                    <p className="compare-pane-body" style={{ whiteSpace: 'pre-line' }}>
-                      {activeExercise.modelAnswer}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="editorial-note editorial-note--ochre">
-                  <div>
-                    <span className="editorial-note-label">Lưu ý giám khảo:</span>
-                    {activeExercise.analysis}
-                  </div>
-                </div>
-
-                {/* Checklist tiêu chí bắt buộc */}
-                <div className="rubric-check-box">
-                  <div className="rubric-check-head">
-                    <div>
-                      <span className="section-kicker">Tự rà tiêu chí bắt buộc</span>
-                      <h3 style={{ fontSize: 'var(--text-md)' }}>
-                        Tick đủ {activeExercise.checklistCriteria.length} tiêu chí để xác nhận đạt chuẩn
-                      </h3>
-                    </div>
-                    <ScorePill
-                      label={`${checkedIndexes.length}/${activeExercise.checklistCriteria.length} tiêu chí`}
-                      tone={isCompleted ? 'jade' : 'neutral'}
-                      size="sm"
-                    />
-                  </div>
-
-                  <ul className="rubric-check-list">
-                    {activeExercise.checklistCriteria.map((criterion, cIdx) => {
-                      const checked = checkedIndexes.includes(cIdx);
-                      return (
-                        <li key={cIdx}>
-                          <label
-                            className="rubric-check-row"
-                            data-checked={checked ? 'true' : 'false'}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() =>
-                                toggleErrorFixCriterion(
-                                  activeExercise.id,
-                                  cIdx,
-                                  activeExercise.checklistCriteria.length,
-                                )
-                              }
-                            />
-                            <span>{criterion}</span>
-                          </label>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              </div>
-            )}
-
-            <footer className="quiz-card-footer">
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                disabled={!prevExercise}
-                onClick={() => prevExercise && handleSelectExercise(prevExercise.id)}
-              >
-                ← Bài trước
-              </button>
-              <span className="font-mono text-secondary" style={{ fontSize: 'var(--text-xs)' }}>
-                Bài {activeIndex + 1} / {filteredExercises.length}
-              </span>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                disabled={!nextExercise}
-                onClick={() => nextExercise && handleSelectExercise(nextExercise.id)}
-              >
-                Bài tiếp →
-              </button>
-            </footer>
-          </article>
+                    <span className="practice-drawer-item-title">
+                      {item.subType}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-      )}
+      </SlideOverDrawer>
     </div>
   );
 }
