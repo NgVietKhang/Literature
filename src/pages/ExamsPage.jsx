@@ -1,26 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import ExamSelector from '../components/exams/ExamSelector.jsx';
 import PassagePane from '../components/exams/PassagePane.jsx';
 import RubricAnswerPane from '../components/exams/RubricAnswerPane.jsx';
-import { ScorePill } from '../components/ui/index.js';
 import { exams } from '../data/index.js';
+import { useReadingPreferences } from '../hooks/useReadingPreferences.js';
 import { useStudyProgress } from '../hooks/useStudyProgress.js';
-import { EXAM_GROUP_META } from '../utils/vietnameseText.js';
+
+function isEditableElement(target) {
+  if (!target || typeof target !== 'object') return false;
+  const tag = target.tagName?.toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+  if (target.isContentEditable) return true;
+  return Boolean(target.closest?.('[contenteditable="true"]'));
+}
 
 export default function ExamsPage() {
   const { examId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { progress, summary, markExamViewed } = useStudyProgress();
+  const { progress, markExamViewed } = useStudyProgress();
+  const { focusMode, toggleFocusMode } = useReadingPreferences();
 
   const activeExam = exams.find((item) => item.id === examId) ?? exams[0];
   const rawCauParam = searchParams.get('cau');
   const parsedCau = Number(rawCauParam);
+  const questionCount = activeExam?.questions.length ?? 5;
   const activeQuestionNum =
-    Number.isInteger(parsedCau) &&
-    parsedCau >= 1 &&
-    parsedCau <= (activeExam?.questions.length ?? 5)
+    Number.isInteger(parsedCau) && parsedCau >= 1 && parsedCau <= questionCount
       ? parsedCau
       : 1;
 
@@ -31,6 +38,27 @@ export default function ExamsPage() {
     }
   }, [activeExam?.id, markExamViewed]);
 
+  // Trạng thái Bút nhớ từ khóa & Xem đủ 5 câu (đồng bộ với phím tắt 1–5 và H)
+  const [showKeywords, setShowKeywords] = useState(true);
+  const [showAllState, setShowAllState] = useState({
+    examId: activeExam?.id ?? '',
+    enabled: false,
+  });
+  const showAllQuestions =
+    showAllState.examId === activeExam?.id ? showAllState.enabled : false;
+
+  const setShowAllQuestions = useCallback(
+    (next) => {
+      setShowAllState((prev) => {
+        const currentVal =
+          prev.examId === (activeExam?.id ?? '') ? prev.enabled : false;
+        const resolved = typeof next === 'function' ? next(currentVal) : Boolean(next);
+        return { examId: activeExam?.id ?? '', enabled: resolved };
+      });
+    },
+    [activeExam?.id],
+  );
+
   // Trạng thái dẫn chứng đang soi (gắn với exam.id để tự động xóa khi chuyển đề)
   const [inspection, setInspection] = useState(null);
 
@@ -40,6 +68,7 @@ export default function ExamsPage() {
     examId: activeExam?.id ?? '',
     tab: defaultMobileTab,
   }));
+  const [mobileReturnState, setMobileReturnState] = useState(null);
 
   const mobileTab =
     mobileTabState.examId === activeExam?.id
@@ -52,110 +81,160 @@ export default function ExamsPage() {
   const activeInspection =
     inspection && inspection.examId === activeExam?.id ? inspection : null;
   const activeAnchorIds = activeInspection?.anchorIds ?? [];
+  const mobileReturnQuestionNum =
+    mobileReturnState && mobileReturnState.examId === activeExam?.id
+      ? mobileReturnState.questionNumber
+      : null;
 
-  const handleSelectExam = (nextExamId) => {
-    if (!nextExamId || nextExamId === activeExam?.id) return;
-    mobileScrollRef.current = { passage: null, questions: null };
-    setInspection(null);
-    setMobileTabState({ examId: nextExamId, tab: 'passage' });
-    navigate(`/de-mau/${nextExamId}`);
-  };
-
-  const handleSelectQuestion = (num) => {
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.set('cau', String(num));
-    setSearchParams(nextParams, { replace: true });
-    if (activeInspection && activeInspection.questionNumber !== num) {
+  const handleSelectExam = useCallback(
+    (nextExamId) => {
+      if (!nextExamId || nextExamId === activeExam?.id) return;
+      mobileScrollRef.current = { passage: null, questions: null };
       setInspection(null);
-    }
-  };
-
-  const handleMobileTabSwitch = (nextTab) => {
-    if (nextTab === mobileTab) return;
-    mobileScrollRef.current[mobileTab] = window.scrollY;
-    setMobileTabState({ examId: activeExam.id, tab: nextTab });
-
-    const savedY = mobileScrollRef.current[nextTab];
-    if (typeof savedY === 'number') {
-      window.requestAnimationFrame(() => {
-        window.scrollTo({ top: savedY, behavior: 'auto' });
-      });
-    }
-  };
-
-  const handleInspectSegment = (question, segment) => {
-    if (!activeExam || !segment?.passageAnchorIds?.length) return;
-
-    setInspection((prev) => ({
-      examId: activeExam.id,
-      questionNumber: question.number,
-      segmentId: segment.id,
-      layerLabel: segment.layerLabel,
-      points: segment.points,
-      anchorIds: segment.passageAnchorIds,
-      nonce: (prev?.nonce ?? 0) + 1,
-    }));
-
-    // Trên Mobile, lưu vị trí đọc ở tab Câu hỏi rồi tự chuyển sang tab Ngữ liệu để cuộn tới dẫn chứng
-    if (window.innerWidth <= 1120 && mobileTab !== 'passage') {
-      mobileScrollRef.current.questions = window.scrollY;
-      setMobileTabState({ examId: activeExam.id, tab: 'passage' });
-    }
-  };
-
-  const handleClearAnchors = () => {
-    setInspection(null);
-  };
-
-  const groupMeta = EXAM_GROUP_META[activeExam?.group];
-  const totalQuestionsCount = exams.reduce(
-    (sum, item) => sum + item.questions.length,
-    0,
+      setMobileReturnState(null);
+      setShowAllState({ examId: nextExamId, enabled: false });
+      setMobileTabState({ examId: nextExamId, tab: 'passage' });
+      navigate(`/de-mau/${nextExamId}`);
+    },
+    [activeExam?.id, navigate],
   );
 
+  const handleSelectQuestion = useCallback(
+    (num) => {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set('cau', String(num));
+      setSearchParams(nextParams, { replace: true });
+      setShowAllQuestions(false);
+      setInspection((prev) =>
+        prev && prev.examId === activeExam?.id && prev.questionNumber !== num
+          ? null
+          : prev,
+      );
+    },
+    [activeExam?.id, searchParams, setSearchParams, setShowAllQuestions],
+  );
+
+  const handleMobileTabSwitch = useCallback(
+    (nextTab) => {
+      if (!activeExam || nextTab === mobileTab) return;
+      mobileScrollRef.current[mobileTab] = window.scrollY;
+      setMobileTabState({ examId: activeExam.id, tab: nextTab });
+      if (nextTab === 'questions') {
+        setMobileReturnState(null);
+      }
+
+      const savedY = mobileScrollRef.current[nextTab];
+      if (typeof savedY === 'number') {
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: savedY, behavior: 'auto' });
+        });
+      }
+    },
+    [activeExam, mobileTab],
+  );
+
+  const handleInspectSegment = useCallback(
+    (question, segment) => {
+      if (!activeExam || !segment?.passageAnchorIds?.length) return;
+
+      setInspection((prev) => ({
+        examId: activeExam.id,
+        questionNumber: question.number,
+        segmentId: segment.id,
+        layerLabel: segment.layerLabel,
+        points: segment.points,
+        anchorIds: segment.passageAnchorIds,
+        nonce: (prev?.nonce ?? 0) + 1,
+      }));
+
+      // Trên Mobile, lưu vị trí đọc ở tab Câu hỏi rồi tự chuyển sang tab Ngữ liệu và hiện nút quay lại Câu N
+      if (window.innerWidth <= 1120 && mobileTab !== 'passage') {
+        mobileScrollRef.current.questions = window.scrollY;
+        setMobileReturnState({
+          examId: activeExam.id,
+          questionNumber: question.number,
+        });
+        setMobileTabState({ examId: activeExam.id, tab: 'passage' });
+      }
+    },
+    [activeExam, mobileTab],
+  );
+
+  const handleClearAnchors = useCallback(() => {
+    setInspection(null);
+    setMobileReturnState(null);
+  }, []);
+
+  const handleReturnToQuestionMobile = useCallback(() => {
+    if (mobileReturnQuestionNum && mobileReturnQuestionNum !== activeQuestionNum) {
+      handleSelectQuestion(mobileReturnQuestionNum);
+    }
+    handleMobileTabSwitch('questions');
+  }, [
+    activeQuestionNum,
+    handleMobileTabSwitch,
+    handleSelectQuestion,
+    mobileReturnQuestionNum,
+  ]);
+
+  // Phím tắt thông minh: 1–5 nhảy Câu 1–5, H bật/tắt Bút nhớ, F bật/tắt Tập trung
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isEditableElement(event.target)) return;
+      if (document.querySelector('[role="dialog"]')) return;
+
+      const key = event.key;
+      if (key >= '1' && key <= String(questionCount)) {
+        const num = Number(key);
+        event.preventDefault();
+        handleSelectQuestion(num);
+        return;
+      }
+
+      const lower = key.toLowerCase();
+      if (lower === 'h') {
+        event.preventDefault();
+        setShowKeywords((prev) => !prev);
+        return;
+      }
+
+      if (lower === 'f') {
+        event.preventDefault();
+        toggleFocusMode();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleSelectQuestion, questionCount, toggleFocusMode]);
+
+  const showMobileReturnFab =
+    mobileTab === 'passage' &&
+    Boolean(mobileReturnQuestionNum) &&
+    activeAnchorIds.length > 0;
+
   return (
-    <div className="editorial-stack editorial-stack--lg exams-page">
-      <header className="page-header">
-        <div className="page-header-row">
-          <div>
-            <div className="page-eyebrow">
-              Phòng Soi 9 Đề mẫu Split-Pane • Đồng bộ dẫn chứng hai chiều
-            </div>
-            <h1 className="page-title">Phòng Soi Đề mẫu Đọc hiểu 5,0 điểm</h1>
-            <p className="page-subtitle">
-              Chọn 1 trong 9 đề chuẩn Sở GD&amp;ĐT TP.HCM (3 Truyện, 3 Thơ, 3 Nghị luận xã hội —{' '}
-              {totalQuestionsCount} câu hỏi). Luyện theo lộ trình tự học 4 nấc, bật Bút nhớ từ khóa
-              ăn điểm và bấm <strong>Soi dẫn chứng</strong> để tô sáng tức thời ngay trên ngữ liệu.
-            </p>
-            <div className="page-header-meta">
-              <ScorePill label="Truyện" points="3 đề" tone="jade" size="sm" />
-              <ScorePill label="Thơ" points="3 đề" tone="ochre" size="sm" />
-              <ScorePill label="NLXH" points="3 đề" tone="vermilion" size="sm" />
-              <ScorePill
-                label="Đã tự chấm"
-                points={`${summary.gradedExamsCount}/${summary.totalExams} đề`}
-                tone={summary.gradedExamsCount > 0 ? 'jade' : 'neutral'}
-                size="sm"
-              />
-              {groupMeta && activeExam && (
-                <span className="meta-tag font-mono">
-                  Đang mở: {activeExam.id} • Câu {activeQuestionNum}/5
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="exams-page">
+      <h1 className="sr-only">
+        Phòng Soi Đề mẫu Đọc hiểu 5,0 điểm
+        {activeExam ? ` — ${activeExam.title}` : ''}
+      </h1>
 
       <ExamSelector
         exams={exams}
         activeExam={activeExam}
         examProgressMap={progress.exams}
         onSelectExam={handleSelectExam}
+        focusMode={focusMode}
+        onToggleFocusMode={toggleFocusMode}
       />
 
       {activeExam && (
-        <section className="exams-workspace" aria-label="Không gian soi đề Split-Pane">
+        <section
+          className="exams-workspace"
+          aria-label="Không gian soi đề Split-Pane"
+        >
           {/* Thanh chuyển tab nhanh trên Mobile giữ nguyên vị trí đọc */}
           <div
             className="split-pane-mobile-tabs"
@@ -171,11 +250,16 @@ export default function ExamsPage() {
             >
               <span className="mobile-tab-title">Ngữ liệu</span>
               {activeAnchorIds.length > 0 ? (
-                <span className="mobile-tab-badge" aria-label="Đang có dẫn chứng tô sáng">
+                <span
+                  className="mobile-tab-badge"
+                  aria-label="Đang có dẫn chứng tô sáng"
+                >
                   ● Đang soi ({activeAnchorIds.length})
                 </span>
               ) : (
-                <span className="mobile-tab-meta font-mono">{activeExam.wordCount} chữ</span>
+                <span className="mobile-tab-meta font-mono">
+                  {activeExam.wordCount} chữ
+                </span>
               )}
             </button>
             <button
@@ -187,7 +271,7 @@ export default function ExamsPage() {
             >
               <span className="mobile-tab-title">Câu hỏi &amp; Đáp án</span>
               <span className="mobile-tab-meta font-mono">
-                Câu {activeQuestionNum}/5
+                Câu {activeQuestionNum}/{questionCount}
               </span>
             </button>
           </div>
@@ -213,9 +297,25 @@ export default function ExamsPage() {
                 activeSegmentId={activeInspection?.segmentId ?? null}
                 onInspectSegment={handleInspectSegment}
                 onClearAnchors={handleClearAnchors}
+                showKeywords={showKeywords}
+                onToggleKeywords={() => setShowKeywords((prev) => !prev)}
+                showAllQuestions={showAllQuestions}
+                onSetShowAllQuestions={setShowAllQuestions}
               />
             </div>
           </div>
+
+          {showMobileReturnFab && (
+            <button
+              type="button"
+              className="mobile-return-question-fab"
+              onClick={handleReturnToQuestionMobile}
+              aria-label={`Quay lại Câu ${mobileReturnQuestionNum}`}
+            >
+              <span aria-hidden="true">←</span>
+              <span>Quay lại Câu {mobileReturnQuestionNum}</span>
+            </button>
+          )}
         </section>
       )}
     </div>

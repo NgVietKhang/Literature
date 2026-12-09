@@ -10,31 +10,26 @@ import {
   LEVEL_META,
   VIETNAMESE_TOPIC_LABELS,
 } from '../../utils/vietnameseText.js';
-import ScorePill from '../ui/ScorePill.jsx';
 
 const STUDY_STAGES = [
   {
     step: 1,
-    shortLabel: 'Nấc 1',
-    label: 'Đọc đề & tự nghĩ',
+    label: 'Tự nghĩ',
     desc: 'Ẩn đáp án để tự nhẩm hướng làm bài',
   },
   {
     step: 2,
-    shortLabel: 'Nấc 2',
-    label: 'Gợi ý công thức',
-    desc: 'Mở hướng dẫn & liên kết Dạng bài / Tiếng Việt',
+    label: 'Gợi ý',
+    desc: 'Mở hướng dẫn công thức & bài giảng liên kết',
   },
   {
     step: 3,
-    shortLabel: 'Nấc 3',
-    label: 'Lật từng lớp ý',
-    desc: 'Mở lần lượt từng lớp ba-rem 0,25đ / 0,5đ',
+    label: 'Từng lớp',
+    desc: 'Lật lần lượt từng lớp ý ba-rem 0,25đ / 0,5đ',
   },
   {
     step: 4,
-    shortLabel: 'Nấc 4',
-    label: 'Trọn đáp án chuẩn',
+    label: 'Trọn đáp án',
     desc: 'Hiện đủ lớp ý ăn điểm & bẫy giám khảo',
   },
 ];
@@ -82,7 +77,7 @@ function highlightKeywords(text, keywords = [], enabled = false) {
 function getDefaultQuestionState() {
   return {
     stage: 1, // 1 | 2 | 3 | 4
-    revealedIds: [], // mảng id các rubricSegment đã lật
+    revealedIds: [],
   };
 }
 
@@ -91,6 +86,18 @@ function areAnchorListsEqual(a = [], b = []) {
   return a.every((id) => b.includes(id));
 }
 
+function countDraftWords(text) {
+  const trimmed = text?.trim();
+  if (!trimmed) return 0;
+  return trimmed.split(/\s+/).length;
+}
+
+/**
+ * Thẻ câu hỏi & ba-rem đã làm phẳng theo chuẩn Warm Editorial 2.0:
+ * - Đầu mục gọn 1 dòng metadata + tối đa 1 nhãn Phụ lục 6
+ * - Thanh tiến trình 4 bước mảnh + 1 nút hành động chính nổi bật theo nấc
+ * - Các lớp ý tách nhau bằng đường kẻ mảnh, ghi chú giám khảo thanh thoát
+ */
 function QuestionRubricCard({
   question,
   qState,
@@ -111,6 +118,7 @@ function QuestionRubricCard({
   const [showDraftBox, setShowDraftBox] = useState(
     () => Boolean(questionDraft && questionDraft.trim().length > 0),
   );
+
   const levelMeta = LEVEL_META[question.level];
   const segments = question.rubricSegments ?? [];
   const revealedSet = new Set(qState.revealedIds);
@@ -120,6 +128,7 @@ function QuestionRubricCard({
     0,
   );
   const nextLockedSegment = segments.find((seg) => !revealedSet.has(seg.id));
+  const draftWordCount = countDraftWords(questionDraft);
 
   const linkedLessons = useMemo(
     () =>
@@ -139,7 +148,8 @@ function QuestionRubricCard({
 
   const showHint = qState.stage >= 2;
   const showLayersArea = qState.stage >= 3;
-  const showMistakesBox = qState.stage >= 4 || revealedCount === segments.length;
+  const showMistakesBox =
+    qState.stage >= 4 || (segments.length > 0 && revealedCount === segments.length);
 
   return (
     <article
@@ -147,145 +157,227 @@ function QuestionRubricCard({
       className="paper-card rubric-question-card"
       data-level={question.level}
     >
-      {/* Đầu thẻ câu hỏi */}
+      {/* Đầu mục câu hỏi gọn — tối đa 1 nhãn phụ */}
       <header className="rubric-question-header">
-        <div className="rubric-question-badges">
-          <span className="rubric-q-index font-mono">Câu {question.number}</span>
-          <ScorePill
-            points={question.points}
-            tone={question.level}
-            showLevelLabel
-            size="sm"
-          />
-          {vietnameseTopic && (
-            <Link
-              to={`/tieng-viet/${vietnameseTopic.id}`}
-              className="rubric-vn-link-pill"
-              title={`Mở chuyên đề Tiếng Việt: ${vietnameseTopic.title}`}
-            >
-              Phụ lục 6: {VIETNAMESE_TOPIC_LABELS[vietnameseTopic.id] ?? vietnameseTopic.shortTitle}
-            </Link>
-          )}
+        <div className="rubric-question-meta-row">
+          <span className="rubric-q-badge font-mono">Câu {question.number}</span>
+          <span className="meta-inline rubric-q-meta">
+            <span className="rubric-level-text" data-level={question.level}>
+              {levelMeta?.label ?? question.level}
+            </span>
+            <span className="font-mono">{formatPointVN(question.points)}</span>
+            <span className="font-mono">{segments.length} lớp ý</span>
+          </span>
         </div>
 
-        <span className="rubric-q-layers-meta font-mono">
-          {segments.length} lớp ý • {levelMeta?.shortLabel}
-        </span>
+        {vietnameseTopic && (
+          <Link
+            to={`/tieng-viet/${vietnameseTopic.id}`}
+            className="rubric-vn-link"
+            title={`Mở chuyên đề Tiếng Việt: ${vietnameseTopic.title}`}
+          >
+            Phụ lục 6: {VIETNAMESE_TOPIC_LABELS[vietnameseTopic.id] ?? vietnameseTopic.shortTitle} ↗
+          </Link>
+        )}
       </header>
 
       <h3 className="rubric-question-prompt">{question.prompt}</h3>
 
-      {/* Khung ghi nháp câu trả lời tùy chọn (lưu tự động localStorage) */}
+      {/* Khung ghi nháp thu gọn thành 1 nút nhấn nhẹ ngay dưới đề câu hỏi */}
       {onSaveDraft && (
         <div className="rubric-draft-wrap">
           <div className="rubric-draft-head">
             <button
               type="button"
-              className="btn btn-ghost btn-sm"
+              className="rubric-draft-toggle"
               onClick={() => setShowDraftBox((prev) => !prev)}
               aria-expanded={showDraftBox}
             >
-              {showDraftBox
-                ? '▾ Ẩn khung nháp câu trả lời'
-                : questionDraft.trim()
-                  ? '▸ Xem bản nháp đã lưu của bạn'
-                  : '▸ Mở khung nháp tự làm Câu ' + question.number}
-            </button>
-            {questionDraft.trim() && (
-              <span className="editor-autosave-tag font-mono">
-                ✓ Đã lưu nháp ({questionDraft.trim().split(/\s+/).length} chữ)
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M13.5 3.5a2.1 2.1 0 0 1 3 3L7 16l-4 1 1-4 9.5-9.5Z" />
+              </svg>
+              <span>
+                {showDraftBox
+                  ? 'Ẩn khung ghi nháp'
+                  : draftWordCount > 0
+                    ? `Xem bản nháp Câu ${question.number} (${draftWordCount} chữ)`
+                    : `Ghi nháp tự trả lời Câu ${question.number}`}
               </span>
+            </button>
+
+            {draftWordCount > 0 && (
+              <span className="rubric-draft-saved">✓ Đã tự động lưu</span>
             )}
           </div>
 
           {showDraftBox && (
             <textarea
-              className="editorial-textarea editorial-textarea--compact"
-              rows={question.number === 5 ? 6 : 3}
+              className="exams-draft-textarea"
+              rows={question.number === 5 ? 5 : 3}
               value={questionDraft}
               onChange={(e) => onSaveDraft(question.number, e.target.value)}
-              placeholder={`Tự gõ câu trả lời nháp cho Câu ${question.number} trước khi lật ba-rem (tự động lưu)...`}
+              placeholder={`Tự viết câu trả lời nháp cho Câu ${question.number} trước khi đối chiếu ba-rem...`}
             />
           )}
         </div>
       )}
 
-      {/* Thanh lộ trình tự học 4 nấc */}
-      <div
-        className="ladder-stepper"
-        role="group"
-        aria-label={`Lộ trình tự học 4 nấc cho Câu ${question.number}`}
-      >
-        {STUDY_STAGES.map((item) => {
-          const isCurrent = qState.stage === item.step;
-          const isCompleted = qState.stage > item.step;
+      {/* Thanh tiến trình 4 bước mảnh (thay 4 hộp nút nặng nề) */}
+      <div className="ladder-bar">
+        <div
+          className="ladder-track"
+          role="group"
+          aria-label={`Lộ trình tự học 4 bước cho Câu ${question.number}`}
+        >
+          {STUDY_STAGES.map((item) => {
+            const isCurrent = qState.stage === item.step;
+            const isCompleted = qState.stage > item.step;
 
-          return (
-            <button
-              key={item.step}
-              type="button"
-              className="ladder-step-btn"
-              data-active={isCurrent ? 'true' : 'false'}
-              data-completed={isCompleted ? 'true' : 'false'}
-              aria-pressed={isCurrent}
-              title={item.desc}
-              onClick={() => onSetStage(question, item.step)}
-            >
-              <span className="ladder-step-num font-mono">{item.shortLabel}</span>
-              <span className="ladder-step-label">{item.label}</span>
-            </button>
-          );
-        })}
+            return (
+              <button
+                key={item.step}
+                type="button"
+                className="ladder-step"
+                data-active={isCurrent ? 'true' : 'false'}
+                data-completed={isCompleted ? 'true' : 'false'}
+                aria-pressed={isCurrent}
+                title={item.desc}
+                onClick={() => onSetStage(question, item.step)}
+              >
+                <span className="ladder-step-dot font-mono" aria-hidden="true">
+                  {isCompleted ? '✓' : item.step}
+                </span>
+                <span className="ladder-step-name">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 1 nút hành động chính nổi bật nhất theo từng nấc */}
+        <div className="ladder-primary-row">
+          {qState.stage === 1 && (
+            <>
+              <p className="ladder-stage-note">
+                Đối chiếu ngữ liệu bên trái và tự nhẩm đủ{' '}
+                <strong>{segments.length} lớp ý</strong> (
+                <span className="font-mono">{formatPointVN(question.points)}</span>).
+              </p>
+              <div className="ladder-stage-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => onSetStage(question, 2)}
+                >
+                  Xem gợi ý công thức →
+                </button>
+                <button
+                  type="button"
+                  className="rubric-text-link"
+                  onClick={() => onSetStage(question, 4)}
+                >
+                  Mở trọn đáp án
+                </button>
+              </div>
+            </>
+          )}
+
+          {qState.stage === 2 && (
+            <>
+              <p className="ladder-stage-note">
+                Đã sẵn sàng đối chiếu? Lật từng lớp ba-rem để tự kiểm tra ý.
+              </p>
+              <div className="ladder-stage-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => onSetStage(question, 3)}
+                >
+                  Lật lớp ý 1 (+{formatPointVN(segments[0]?.points ?? 0)}) →
+                </button>
+                <button
+                  type="button"
+                  className="rubric-text-link"
+                  onClick={() => onSetStage(question, 4)}
+                >
+                  Mở trọn đáp án
+                </button>
+              </div>
+            </>
+          )}
+
+          {qState.stage === 3 && (
+            <>
+              <span className="ladder-meter font-mono">
+                Đã mở {revealedCount}/{segments.length} lớp ({formatPointVN(revealedPoints)} /{' '}
+                {formatPointVN(question.points)})
+              </span>
+              <div className="ladder-stage-actions">
+                {nextLockedSegment ? (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => onRevealNextLayer(question)}
+                    >
+                      Lật lớp tiếp theo (+{formatPointVN(nextLockedSegment.points)}) →
+                    </button>
+                    <button
+                      type="button"
+                      className="rubric-text-link"
+                      onClick={() => onSetStage(question, 4)}
+                    >
+                      Mở hết
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="rubric-text-link"
+                    onClick={() => onSetStage(question, 1)}
+                  >
+                    Thu gọn về Bước 1
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+
+          {qState.stage === 4 && (
+            <>
+              <span className="ladder-meter ladder-meter--done font-mono">
+                Trọn đáp án · {segments.length}/{segments.length} lớp ({formatPointVN(question.points)})
+              </span>
+              <div className="ladder-stage-actions">
+                <button
+                  type="button"
+                  className="rubric-text-link"
+                  onClick={() => onSetStage(question, 1)}
+                >
+                  Ẩn đáp án để tự luyện lại
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
-      {/* Nấc 1: Đọc đề & tự suy nghĩ (ẩn đáp án) */}
-      {qState.stage === 1 && (
-        <div className="rubric-think-box">
-          <div className="rubric-think-head">
-            <span className="rubric-think-eyebrow font-mono">
-              Nấc 1 • Tự suy nghĩ trước khi mở đáp án
-            </span>
-          </div>
-          <p className="rubric-think-copy">
-            Hãy đối chiếu ngữ liệu bên trái và tự nhẩm đủ{' '}
-            <strong>{segments.length} lớp ý</strong> để đạt trọn{' '}
-            <strong className="font-mono">{formatPointVN(question.points)}</strong>{' '}
-            trước khi bật gợi ý công thức.
-          </p>
-          <div className="rubric-think-actions">
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => onSetStage(question, 2)}
-            >
-              Bật gợi ý công thức (Nấc 2) →
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => onSetStage(question, 3)}
-            >
-              Lật lớp ý đầu tiên
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => onSetStage(question, 4)}
-            >
-              Mở trọn đáp án câu này
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Nấc 2+: Hộp gợi ý công thức + liên kết trực tiếp sang Dạng bài & Tiếng Việt */}
+      {/* Bước 2+: Gợi ý công thức & liên kết bài giảng */}
       {showHint && (
-        <section className="rubric-hint-box" aria-label="Gợi ý công thức và liên kết bài giảng">
-          <div className="rubric-hint-head">
-            <span className="rubric-box-kicker font-mono">
-              Nấc 2 • Gợi ý công thức &amp; Dạng bài liên kết
-            </span>
-          </div>
+        <section
+          className="rubric-hint-section"
+          aria-label="Gợi ý công thức và liên kết bài giảng"
+        >
+          <div className="rubric-section-label">Gợi ý công thức</div>
           <p className="rubric-hint-text">{question.formulaHint}</p>
 
           {(linkedLessons.length > 0 || vietnameseTopic) && (
@@ -308,196 +400,154 @@ function QuestionRubricCard({
                   to={`/tieng-viet/${vietnameseTopic.id}`}
                   className="rubric-ref-chip rubric-ref-chip--vermilion"
                 >
-                  <span className="font-mono">Tiếng Việt</span>
-                  <span>{vietnameseTopic.title}</span>
+                  <span>Tiếng Việt: {vietnameseTopic.title}</span>
                   <span aria-hidden="true">↗</span>
                 </Link>
               )}
             </div>
           )}
-
-          {qState.stage === 2 && (
-            <div className="rubric-hint-next">
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => onSetStage(question, 3)}
-              >
-                Lật Lớp 1 (+{formatPointVN(segments[0]?.points ?? 0)}) →
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => onSetStage(question, 4)}
-              >
-                Hiện trọn đáp án {formatPointVN(question.points)}
-              </button>
-            </div>
-          )}
         </section>
       )}
 
-      {/* Nấc 3 & Nấc 4: Giải phẫu từng lớp ý ba-rem */}
+      {/* Bước 3 & 4: Danh sách lớp ý ba-rem phẳng (đường kẻ mảnh thay vì hộp lồng hộp) */}
       {showLayersArea && (
-        <section className="rubric-layers-section" aria-label="Các lớp ý ba-rem chấm điểm">
-          <div className="rubric-layers-toolbar">
-            <div className="rubric-layers-progress">
-              <span className="rubric-box-kicker font-mono">
-                {qState.stage === 4
-                  ? `Nấc 4 • Đáp án chuẩn trọn điểm`
-                  : `Nấc 3 • Lật từng lớp ý ba-rem`}
-              </span>
-              <span className="rubric-score-meter font-mono">
-                Đã mở {revealedCount}/{segments.length} lớp ({formatPointVN(revealedPoints)} /{' '}
-                {formatPointVN(question.points)})
-              </span>
-            </div>
+        <section
+          className="rubric-layers-list"
+          aria-label="Các lớp ý ba-rem chấm điểm"
+        >
+          {segments.map((seg, segIdx) => {
+            const isRevealed = revealedSet.has(seg.id);
+            const isThisSegmentActive =
+              activeSegmentId === seg.id ||
+              (seg.passageAnchorIds.length > 0 &&
+                areAnchorListsEqual(seg.passageAnchorIds, activeAnchorIds));
 
-            {nextLockedSegment && (
-              <div className="rubric-layers-controls">
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => onRevealNextLayer(question)}
-                >
-                  Lật lớp tiếp theo (+{formatPointVN(nextLockedSegment.points)})
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => onSetStage(question, 4)}
-                >
-                  Mở hết câu này
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="rubric-segments-stack">
-            {segments.map((seg, segIdx) => {
-              const isRevealed = revealedSet.has(seg.id);
-              const isThisSegmentActive =
-                activeSegmentId === seg.id ||
-                (seg.passageAnchorIds.length > 0 &&
-                  areAnchorListsEqual(seg.passageAnchorIds, activeAnchorIds));
-
-              if (!isRevealed) {
-                return (
-                  <button
-                    key={seg.id}
-                    type="button"
-                    className="rubric-segment-locked"
-                    onClick={() => onToggleSegment(question, seg.id)}
-                  >
-                    <div className="rubric-segment-locked-left">
-                      <span className="rubric-locked-badge font-mono">
-                        Lớp {segIdx + 1}
-                      </span>
-                      <span className="rubric-locked-title">{seg.layerLabel}</span>
-                    </div>
-                    <div className="rubric-segment-locked-right">
-                      <ScorePill
-                        points={`+${formatPointVN(seg.points)}`}
-                        tone={question.level}
-                        size="sm"
-                      />
-                      <span className="rubric-locked-cta">Bấm để lật →</span>
-                    </div>
-                  </button>
-                );
-              }
-
-              const isSelfChecked = checkedSegmentSet?.has(seg.id) ?? false;
-
+            if (!isRevealed) {
               return (
-                <div
+                <button
                   key={seg.id}
-                  className="rubric-segment-card"
-                  data-inspected={isThisSegmentActive ? 'true' : 'false'}
-                  data-self-checked={isSelfChecked ? 'true' : 'false'}
+                  type="button"
+                  className="rubric-seg-locked"
+                  onClick={() => onToggleSegment(question, seg.id)}
                 >
-                  <div className="rubric-segment-head">
-                    <strong className="rubric-segment-label">{seg.layerLabel}</strong>
-                    <div className="rubric-segment-head-right">
-                      {onToggleSelfGradeSegment && (
-                        <label
-                          className="rubric-selfgrade-pill"
-                          data-checked={isSelfChecked ? 'true' : 'false'}
-                          title="Tick nếu bài tự làm của bạn đạt lớp ý này"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isSelfChecked}
-                            onChange={() => onToggleSelfGradeSegment(seg.id)}
-                          />
-                          <span className="font-mono">
-                            {isSelfChecked
-                              ? `✓ Đạt +${formatPointVN(seg.points)}`
-                              : `Tự chấm +${formatPointVN(seg.points)}`}
-                          </span>
-                        </label>
-                      )}
-                      {!onToggleSelfGradeSegment && (
-                        <ScorePill
-                          points={seg.points}
-                          tone={question.level}
-                          size="sm"
-                        />
-                      )}
-                      {!isAllView && qState.stage === 3 && (
-                        <button
-                          type="button"
-                          className="rubric-fold-btn"
-                          onClick={() => onToggleSegment(question, seg.id)}
-                          title="Úp lại lớp ý này"
-                        >
-                          Ẩn
-                        </button>
-                      )}
-                    </div>
+                  <span className="rubric-seg-locked-left">
+                    <span className="rubric-seg-index font-mono">
+                      Lớp {segIdx + 1}
+                    </span>
+                    <span className="rubric-seg-locked-title">
+                      {seg.layerLabel}
+                    </span>
+                  </span>
+                  <span className="rubric-seg-locked-right">
+                    <span className="rubric-seg-pts font-mono">
+                      +{formatPointVN(seg.points)}
+                    </span>
+                    <span className="rubric-seg-locked-cta">Lật ý →</span>
+                  </span>
+                </button>
+              );
+            }
+
+            const isSelfChecked = checkedSegmentSet?.has(seg.id) ?? false;
+
+            return (
+              <div
+                key={seg.id}
+                className="rubric-seg-row"
+                data-inspected={isThisSegmentActive ? 'true' : 'false'}
+                data-self-checked={isSelfChecked ? 'true' : 'false'}
+              >
+                <div className="rubric-seg-header">
+                  <div className="rubric-seg-title-wrap">
+                    <span
+                      className="rubric-seg-dot"
+                      data-checked={isSelfChecked ? 'true' : 'false'}
+                      data-inspected={isThisSegmentActive ? 'true' : 'false'}
+                      aria-hidden="true"
+                    />
+                    <strong className="rubric-seg-label">{seg.layerLabel}</strong>
                   </div>
 
-                  <p className="rubric-segment-answer">
-                    {highlightKeywords(seg.answerText, seg.keywords, showKeywords)}
-                  </p>
+                  <div className="rubric-seg-header-right">
+                    <span className="rubric-seg-pts font-mono">
+                      +{formatPointVN(seg.points)}
+                    </span>
+                    {!isAllView && qState.stage === 3 && (
+                      <button
+                        type="button"
+                        className="rubric-fold-btn"
+                        onClick={() => onToggleSegment(question, seg.id)}
+                        title="Úp lại lớp ý này"
+                      >
+                        Ẩn
+                      </button>
+                    )}
+                  </div>
+                </div>
 
-                  {showKeywords && seg.keywords.length > 0 && (
-                    <div className="rubric-keywords-row" aria-label="Từ khóa giám khảo quét điểm">
-                      <span className="rubric-keywords-label font-mono">Từ khóa ăn điểm:</span>
-                      <div className="rubric-keywords-chips">
-                        {seg.keywords.map((kw, idx) => (
-                          <span key={`${seg.id}-kw-${idx}`} className="rubric-keyword-chip">
-                            {kw}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                <p className="rubric-seg-answer">
+                  {highlightKeywords(seg.answerText, seg.keywords, showKeywords)}
+                </p>
 
+                {showKeywords && seg.keywords.length > 0 && (
+                  <div
+                    className="rubric-keywords-inline"
+                    aria-label="Từ khóa giám khảo quét điểm"
+                  >
+                    <span className="rubric-keywords-caption">Từ khóa:</span>
+                    {seg.keywords.map((kw, idx) => (
+                      <span
+                        key={`${seg.id}-kw-${idx}`}
+                        className="rubric-keyword-tag"
+                      >
+                        {kw}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {seg.examinerNote && (
                   <div className="rubric-examiner-note">
-                    <span className="rubric-examiner-tag font-mono">Giám khảo</span>
-                    <p>{seg.examinerNote}</p>
+                    <svg
+                      className="rubric-examiner-icon"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M14.5 3.5a2.1 2.1 0 0 1 3 3L8 16l-4.5 1 1-4.5 10-9Z" />
+                      <path d="m12.5 5.5 2 2" />
+                    </svg>
+                    <p className="rubric-examiner-text">
+                      <span className="rubric-examiner-prefix">Giám khảo: </span>
+                      {seg.examinerNote}
+                    </p>
                   </div>
+                )}
 
-                  <div className="rubric-segment-actions">
+                {/* Thanh thao tác thẳng hàng: Soi dẫn chứng (trái) & ✓ Đạt +0,25đ (phải) */}
+                <div className="rubric-seg-footer">
+                  <div className="rubric-seg-inspect-group">
                     {seg.passageAnchorIds.length > 0 ? (
                       <>
                         <button
                           type="button"
-                          className={[
-                            'btn',
-                            'btn-sm',
-                            isThisSegmentActive ? 'btn-active' : 'btn-secondary',
-                          ].join(' ')}
+                          className="rubric-inspect-btn"
+                          data-active={isThisSegmentActive ? 'true' : 'false'}
                           onClick={() => onInspectSegment(question, seg)}
                         >
                           <svg
-                            width="14"
-                            height="14"
+                            width="13"
+                            height="13"
                             viewBox="0 0 20 20"
                             fill="none"
                             stroke="currentColor"
-                            strokeWidth="1.8"
+                            strokeWidth="1.9"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                             aria-hidden="true"
@@ -506,42 +556,78 @@ function QuestionRubricCard({
                             <path d="m13.5 13.5 3.25 3.25" />
                           </svg>
                           <span>
-                            {isThisSegmentActive
-                              ? `Đang soi trong ngữ liệu (${seg.passageAnchorIds.length})`
-                              : `Soi dẫn chứng trong ngữ liệu (${seg.passageAnchorIds.length})`}
+                            {isThisSegmentActive ? 'Đang soi dẫn chứng' : 'Soi dẫn chứng'}
+                          </span>
+                          <span className="rubric-inspect-count font-mono">
+                            {seg.passageAnchorIds.length}
                           </span>
                         </button>
-
                         {isThisSegmentActive && (
                           <button
                             type="button"
-                            className="btn btn-ghost btn-sm"
+                            className="rubric-clear-inline"
                             onClick={onClearAnchors}
+                            aria-label="Bỏ tô sáng dẫn chứng"
+                            title="Bỏ tô sáng"
                           >
-                            Bỏ tô sáng
+                            ✕
                           </button>
                         )}
                       </>
                     ) : (
                       <span className="rubric-no-anchor-note">
-                        Ý liên hệ / vận dụng thực tế (không trích trực tiếp từ ngữ liệu)
+                        Ý liên hệ / vận dụng thực tế
                       </span>
                     )}
                   </div>
+
+                  {onToggleSelfGradeSegment && (
+                    <label
+                      className="rubric-selfgrade-toggle"
+                      data-checked={isSelfChecked ? 'true' : 'false'}
+                      title="Đánh dấu nếu bài tự làm của bạn đạt lớp ý này"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isSelfChecked}
+                        onChange={() => onToggleSelfGradeSegment(seg.id)}
+                      />
+                      <span className="font-mono">
+                        {isSelfChecked
+                          ? `✓ Đạt +${formatPointVN(seg.points)}`
+                          : `Đạt +${formatPointVN(seg.points)}`}
+                      </span>
+                    </label>
+                  )}
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
         </section>
       )}
 
-      {/* Hộp Bẫy mất điểm cần tránh (commonMistakes) */}
+      {/* Bẫy mất điểm cần tránh (phẳng sạch, không sọc dày) */}
       {showMistakesBox && question.commonMistakes?.length > 0 && (
-        <aside className="rubric-mistakes-box" aria-label={`Bẫy mất điểm Câu ${question.number}`}>
+        <aside
+          className="rubric-mistakes-box"
+          aria-label={`Bẫy mất điểm Câu ${question.number}`}
+        >
           <div className="rubric-mistakes-head">
-            <span className="rubric-mistakes-kicker font-mono">
-              Chú thích giám khảo &amp; Bẫy mất điểm • Câu {question.number}
-            </span>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10 3.2 17.6 16.5H2.4L10 3.2Z" />
+              <path d="M10 8.2v3.6M10 14.3h.01" />
+            </svg>
+            <span>Bẫy mất điểm cần tránh · Câu {question.number}</span>
           </div>
           <ul className="bullet-list rubric-mistakes-list">
             {question.commonMistakes.map((mistake, idx) => (
@@ -555,8 +641,8 @@ function QuestionRubricCard({
 }
 
 /**
- * Cột phải Split-Pane — Thanh điều hướng nhanh Câu 1 → Câu 5, công cụ Bút nhớ từ khóa,
- * lộ trình tự học 4 nấc cho từng câu và chế độ Hiện trọn bộ 5,0/5,0 cả đề.
+ * Cột phải Split-Pane — Thanh điều hướng 5 câu gọn có chấm trạng thái,
+ * công cụ 1 dòng (Bút nhớ + Xem đủ 5 câu + tự chấm/Reset) và ba-rem phẳng.
  */
 export default function RubricAnswerPane({
   exam,
@@ -566,11 +652,27 @@ export default function RubricAnswerPane({
   activeSegmentId,
   onInspectSegment,
   onClearAnchors,
+  showKeywords: controlledShowKeywords,
+  onToggleKeywords,
+  showAllQuestions: controlledShowAll,
+  onSetShowAllQuestions,
 }) {
-  const [showKeywords, setShowKeywords] = useState(true);
-  const [showAllQuestions, setShowAllQuestions] = useState(false);
-  // Lưu trạng thái lộ trình 4 nấc theo key `${exam.id}-q-${q.number}` (in-memory trong phiên học)
+  const [internalShowKeywords, setInternalShowKeywords] = useState(true);
+  const [internalShowAll, setInternalShowAll] = useState(false);
   const [progressByKey, setProgressByKey] = useState({});
+
+  const showKeywords =
+    controlledShowKeywords !== undefined
+      ? controlledShowKeywords
+      : internalShowKeywords;
+  const toggleKeywords =
+    onToggleKeywords ?? (() => setInternalShowKeywords((prev) => !prev));
+
+  const showAllQuestions =
+    controlledShowAll !== undefined ? controlledShowAll : internalShowAll;
+  const setShowAllQuestions =
+    onSetShowAllQuestions ?? ((next) => setInternalShowAll(next));
+
   const {
     progress,
     toggleExamRubricSegment,
@@ -615,7 +717,6 @@ export default function RubricAnswerPane({
         return { stage: 2, revealedIds: [] };
       }
       if (nextStage === 3) {
-        // Nếu chưa lật lớp nào thì tự mở Lớp 1; nếu đã mở đủ thì giữ lại Lớp 1 để lật tiếp hoặc giữ nguyên trạng thái đã mở
         const nextRevealed =
           current.revealedIds.length > 0 &&
           current.revealedIds.length < segments.length
@@ -625,7 +726,6 @@ export default function RubricAnswerPane({
               : [];
         return { stage: 3, revealedIds: nextRevealed };
       }
-      // Nấc 4: mở trọn toàn bộ lớp ý của câu này
       return {
         stage: 4,
         revealedIds: segments.map((s) => s.id),
@@ -665,15 +765,11 @@ export default function RubricAnswerPane({
     });
   };
 
-  const isWholeExamRevealed = useMemo(() => {
-    if (!exam || questions.length === 0) return false;
-    return questions.every((q) => {
-      const st = progressByKey[`${exam.id}-q-${q.number}`];
-      return st && st.stage === 4;
-    });
-  }, [exam, questions, progressByKey]);
-
-  const handleRevealWholeExam = () => {
+  const handleToggleAllQuestions = () => {
+    if (showAllQuestions) {
+      setShowAllQuestions(false);
+      return;
+    }
     setProgressByKey((prev) => {
       const next = { ...prev };
       for (const q of questions) {
@@ -687,7 +783,7 @@ export default function RubricAnswerPane({
     setShowAllQuestions(true);
   };
 
-  const handleResetWholeExam = () => {
+  const handleResetAllStages = () => {
     setProgressByKey((prev) => {
       const next = { ...prev };
       for (const q of questions) {
@@ -714,53 +810,21 @@ export default function RubricAnswerPane({
       : null;
 
   return (
-    <div className="rubric-pane editorial-stack">
-      {/* Thanh công cụ & điều hướng nhanh Câu 1 → Câu 5 */}
-      <div className="paper-card rubric-control-panel">
-        <div className="rubric-toolbar-row">
-          <button
-            type="button"
-            className={[
-              'btn',
-              'btn-sm',
-              showKeywords ? 'btn-marker-active' : 'btn-secondary',
-            ].join(' ')}
-            aria-pressed={showKeywords}
-            onClick={() => setShowKeywords((prev) => !prev)}
-          >
-            <span className="marker-swatch" aria-hidden="true" />
-            <span>
-              {showKeywords ? 'Bút nhớ từ khóa: BẬT' : 'Bút nhớ từ khóa: TẮT'}
-            </span>
-          </button>
-
-          <div className="rubric-toolbar-right">
-            {isWholeExamRevealed && showAllQuestions ? (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={handleResetWholeExam}
-              >
-                Ẩn đáp án để tự luyện (Nấc 1)
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={handleRevealWholeExam}
-              >
-                Hiện trọn bộ 5,0/5,0 cả đề
-              </button>
-            )}
-          </div>
-        </div>
-
+    <div className="rubric-pane">
+      {/* Khối điều hướng 5 câu + Thanh công cụ 1 dòng gọn gàng */}
+      <div className="rubric-control-panel">
         <nav
           className="question-nav-bar"
           aria-label="Điều hướng nhanh Câu 1 đến Câu 5"
         >
           {questions.map((q) => {
             const st = getQState(q);
+            const qSegments = q.rubricSegments ?? [];
+            const gradedInQ = qSegments.filter((seg) =>
+              checkedSegmentSet.has(seg.id),
+            ).length;
+            const status =
+              gradedInQ > 0 ? 'graded' : st.stage >= 2 ? 'open' : 'empty';
             const isSelected = !showAllQuestions && q.number === activeQuestion.number;
 
             return (
@@ -770,64 +834,92 @@ export default function RubricAnswerPane({
                 className="question-nav-pill"
                 data-active={isSelected ? 'true' : 'false'}
                 data-level={q.level}
-                data-stage={st.stage}
+                data-status={status}
                 aria-current={isSelected ? 'step' : undefined}
+                title={`Câu ${q.number} (${formatPointVN(q.points)}) — Phím ${q.number}`}
                 onClick={() => handleQuestionNavClick(q.number)}
               >
-                <span className="question-nav-num">Câu {q.number}</span>
+                <span className="question-nav-top">
+                  <span
+                    className="question-status-dot"
+                    data-status={status}
+                    aria-hidden="true"
+                  />
+                  <span className="question-nav-num">Câu {q.number}</span>
+                </span>
                 <span className="question-nav-pts font-mono">
                   {formatPointVN(q.points)}
-                </span>
-                <span className="question-nav-stage font-mono">
-                  N{st.stage}/4
                 </span>
               </button>
             );
           })}
         </nav>
 
-        <div className="rubric-selfgrade-bar">
-          <div className="rubric-selfgrade-bar-left">
-            <ScorePill
-              label="Tự chấm đề này"
-              points={`${formatPointVN(selfGradedScore)} / 5,0đ`}
-              tone={selfGradedScore >= 4 ? 'jade' : selfGradedCount > 0 ? 'ochre' : 'neutral'}
-              size="sm"
-            />
-            <span className="text-secondary font-mono" style={{ fontSize: 'var(--text-xs)' }}>
-              {selfGradedCount}/{allSegments.length} lớp ý đạt
-            </span>
-          </div>
-          {selfGradedCount > 0 && (
+        <div className="rubric-utility-row">
+          <div className="rubric-utility-left">
             <button
               type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => resetExamSelfGrade(exam.id)}
+              className="rubric-tool-pill"
+              data-active={showKeywords ? 'true' : 'false'}
+              data-kind="marker"
+              aria-pressed={showKeywords}
+              onClick={toggleKeywords}
+              title="Bật/tắt tô vàng từ khóa ăn điểm (Phím H)"
             >
-              Đặt lại điểm đề này
+              <span className="marker-swatch" aria-hidden="true" />
+              <span>Bút nhớ từ khóa</span>
             </button>
-          )}
-        </div>
 
-        {showAllQuestions && (
-          <div className="rubric-all-banner">
-            <span>
-              Đang hiển thị <strong>trọn bộ bài giải 5,0/5,0 điểm</strong> cho cả 5 câu.
-            </span>
             <button
               type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => setShowAllQuestions(false)}
+              className="rubric-tool-pill"
+              data-active={showAllQuestions ? 'true' : 'false'}
+              aria-pressed={showAllQuestions}
+              onClick={handleToggleAllQuestions}
+              title={
+                showAllQuestions
+                  ? 'Quay lại xem từng câu một'
+                  : 'Mở trọn bộ 5 câu (5,0/5,0đ) trên cùng một cột'
+              }
             >
-              Xem từng câu
+              <span>{showAllQuestions ? 'Xem từng câu' : 'Xem đủ 5 câu'}</span>
             </button>
+
+            {showAllQuestions && (
+              <button
+                type="button"
+                className="rubric-text-link"
+                onClick={handleResetAllStages}
+              >
+                Ẩn về Bước 1
+              </button>
+            )}
           </div>
-        )}
+
+          <div className="rubric-utility-right">
+            <span
+              className="rubric-grade-inline font-mono"
+              title="Số lớp ý bạn đã tự đánh dấu đạt trong đề này"
+            >
+              {selfGradedCount}/{allSegments.length} lớp · {formatPointVN(selfGradedScore)}
+            </span>
+            {selfGradedCount > 0 && (
+              <button
+                type="button"
+                className="rubric-reset-btn"
+                onClick={() => resetExamSelfGrade(exam.id)}
+                title="Đặt lại toàn bộ điểm tự chấm của đề này"
+              >
+                Đặt lại
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* Nội dung câu hỏi đang soi (hoặc cả 5 câu khi mở trọn bộ 5,0/5,0) */}
+      {/* Nội dung câu hỏi đang soi (hoặc trọn bộ 5 câu) */}
       {showAllQuestions ? (
-        <div className="editorial-stack">
+        <div className="rubric-all-stack">
           {questions.map((q) => (
             <QuestionRubricCard
               key={`${exam.id}-all-q-${q.number}`}
@@ -877,7 +969,6 @@ export default function RubricAnswerPane({
             onClearAnchors={onClearAnchors}
           />
 
-          {/* Thanh chuyển Câu trước / Câu tiếp */}
           <div className="rubric-q-footer-nav">
             <button
               type="button"
@@ -885,11 +976,15 @@ export default function RubricAnswerPane({
               disabled={!prevQ}
               onClick={() => prevQ && handleQuestionNavClick(prevQ.number)}
             >
-              ← {prevQ ? `Câu ${prevQ.number} (${formatPointVN(prevQ.points)})` : 'Câu đầu tiên'}
+              ← {prevQ ? `Câu ${prevQ.number} (${formatPointVN(prevQ.points)})` : 'Câu đầu'}
             </button>
 
             <span className="rubric-q-footer-counter font-mono">
-              Câu {activeQuestion.number} / {questions.length}
+              Câu {activeQuestion.number}/{questions.length}
+              <span className="rubric-shortcut-hint" aria-hidden="true">
+                {' '}
+                · Phím 1–5 · H · F
+              </span>
             </span>
 
             <button
@@ -898,7 +993,7 @@ export default function RubricAnswerPane({
               disabled={!nextQ}
               onClick={() => nextQ && handleQuestionNavClick(nextQ.number)}
             >
-              {nextQ ? `Câu ${nextQ.number} (${formatPointVN(nextQ.points)})` : 'Câu cuối cùng'} →
+              {nextQ ? `Câu ${nextQ.number} (${formatPointVN(nextQ.points)})` : 'Câu cuối'} →
             </button>
           </div>
         </>

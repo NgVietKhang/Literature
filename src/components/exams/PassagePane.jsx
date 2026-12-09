@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import {
+  FONT_SCALES,
+  useReadingPreferences,
+} from '../../hooks/useReadingPreferences.js';
 import { EXAM_GROUP_META } from '../../utils/vietnameseText.js';
-import ScorePill from '../ui/ScorePill.jsx';
 
-const FONT_SIZES = [
-  { id: 'sm', label: 'Nhỏ' },
-  { id: 'md', label: 'Vừa' },
-  { id: 'lg', label: 'Lớn' },
-];
+const FONT_SIZE_LABELS = {
+  sm: 'Nhỏ',
+  md: 'Vừa',
+  lg: 'Lớn',
+};
 
 /**
  * Tách một đoạn ngữ liệu theo danh sách `highlights` ({ anchorId, phrase })
@@ -72,6 +75,26 @@ function renderParagraphWithAnchors(text, highlights = [], activeSet) {
 }
 
 /**
+ * Kích hoạt 1 nhịp sáng dịu `anchorPulse` (~600ms) ngay tại phần tử dẫn chứng
+ * để mắt người đọc bắt tức thì vị trí vừa cuộn tới.
+ */
+function triggerAnchorPulse(target) {
+  if (!target) return;
+  target.classList.remove('is-anchor-pulsing');
+  // Force reflow để khởi động lại animation nếu bấm soi liên tiếp
+  void target.offsetWidth;
+  target.classList.add('is-anchor-pulsing');
+
+  if (target._pulseTimerId) {
+    window.clearTimeout(target._pulseTimerId);
+  }
+  target._pulseTimerId = window.setTimeout(() => {
+    target.classList.remove('is-anchor-pulsing');
+    target._pulseTimerId = null;
+  }, 660);
+}
+
+/**
  * Cuộn mượt tới đúng phần tử dẫn chứng bên trong cột sticky trên Desktop
  * (không làm nhảy cột đáp án bên phải) hoặc cuộn cửa sổ trên Mobile.
  */
@@ -99,18 +122,17 @@ function scrollToAnchorElement(container, targetId) {
       top: Math.max(0, desiredTop),
       behavior: 'smooth',
     });
-    return;
-  }
-
-  if (typeof target.scrollIntoView === 'function') {
+  } else if (typeof target.scrollIntoView === 'function') {
     target.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+
+  triggerAnchorPulse(target);
 }
 
 /**
- * Cột trái Split-Pane — Trang sách in ngữ liệu (Lora serif, A-/A+, đoạn văn / khổ thơ).
- * Tự động cuộn mượt & tô sáng dẫn chứng theo `activeAnchorIds` nhận từ RubricAnswerPane,
- * hiển thị nhãn lớp ý đang soi và cho phép bấm nhảy giữa các dẫn chứng hoặc xóa highlight.
+ * Cột trái Split-Pane — Trang giấy sách in ngữ liệu (Lora serif, đồng bộ cỡ chữ toàn cục).
+ * Tự động cuộn mượt, nháy 1 nhịp sáng dịu (`anchorPulse`) và tô sáng dẫn chứng theo
+ * `activeAnchorIds` nhận từ RubricAnswerPane.
  */
 export default function PassagePane({
   exam,
@@ -119,15 +141,16 @@ export default function PassagePane({
   inspectNonce = 0,
   onClearAnchors,
 }) {
-  const [sizeIndex, setSizeIndex] = useState(1); // 'md'
+  const { fontScale, setFontScale } = useReadingPreferences();
   const containerRef = useRef(null);
 
+  const sizeIndex = Math.max(0, FONT_SCALES.indexOf(fontScale));
   const activeSet = useMemo(() => new Set(activeAnchorIds), [activeAnchorIds]);
   const activeKey = activeAnchorIds.join('|');
   const isPoem = exam?.format === 'poem';
   const groupMeta = EXAM_GROUP_META[exam?.group];
 
-  // Tìm danh sách các dẫn chứng đang được tô sáng (kèm nhãn Đoạn / Khổ) để hiển thị nút nhảy nhanh
+  // Tìm danh sách các dẫn chứng đang được tô sáng (kèm nhãn Đoạn / Khổ) để hiển thị chip nhảy nhanh
   const matchedLocations = useMemo(() => {
     if (!exam?.passage || activeAnchorIds.length === 0) return [];
     const results = [];
@@ -150,7 +173,6 @@ export default function PassagePane({
     return results;
   }, [exam, activeAnchorIds.length, activeSet]);
 
-  // Tổng số neo dẫn chứng cài sẵn trong ngữ liệu
   const totalAnchors = useMemo(() => {
     if (!exam?.passage) return 0;
     return exam.passage.reduce(
@@ -180,7 +202,17 @@ export default function PassagePane({
 
   if (!exam) return null;
 
-  const currentSize = FONT_SIZES[sizeIndex];
+  const handleDecreaseFont = () => {
+    if (sizeIndex > 0) {
+      setFontScale(FONT_SCALES[sizeIndex - 1]);
+    }
+  };
+
+  const handleIncreaseFont = () => {
+    if (sizeIndex < FONT_SCALES.length - 1) {
+      setFontScale(FONT_SCALES[sizeIndex + 1]);
+    }
+  };
 
   return (
     <article
@@ -194,52 +226,58 @@ export default function PassagePane({
         .join(' ')}
       aria-label={`Ngữ liệu đọc hiểu: ${exam.title}`}
     >
-      <header className="reading-paper-header">
+      <header className="reading-paper-header passage-pane-header">
         <div className="reading-paper-meta">
-          <span className="reading-paper-eyebrow">
-            {groupMeta ? `${groupMeta.label} • ` : ''}
-            {exam.subGenre}
-          </span>
+          <div className="passage-meta-line">
+            <span
+              className="passage-group-kicker"
+              data-tone={groupMeta?.tone ?? 'jade'}
+            >
+              {groupMeta ? groupMeta.label : 'Đọc hiểu'}
+            </span>
+            <span className="passage-meta-dot" aria-hidden="true">
+              ·
+            </span>
+            <span className="passage-subgenre-label">{exam.subGenre}</span>
+          </div>
           <h2 className="reading-paper-title">{exam.title}</h2>
           {exam.sourceNote && (
             <p className="reading-paper-source">{exam.sourceNote}</p>
           )}
         </div>
 
-        <div className="reading-paper-controls">
-          <ScorePill
-            label={isPoem ? 'Thơ' : 'Văn xuôi'}
-            points={`${exam.wordCount} chữ`}
-            tone={groupMeta?.tone ?? 'jade'}
-            size="sm"
-          />
+        <div className="reading-paper-controls passage-pane-controls">
+          <span className="passage-word-meta font-mono">
+            {exam.wordCount} chữ
+          </span>
           <div
             className="reading-font-group"
             role="group"
-            aria-label="Tùy chỉnh cỡ chữ ngữ liệu"
+            aria-label="Tùy chỉnh cỡ chữ đọc (đồng bộ toàn trang)"
           >
             <button
               type="button"
               className="reading-font-btn"
-              onClick={() => setSizeIndex((i) => Math.max(0, i - 1))}
+              onClick={handleDecreaseFont}
               disabled={sizeIndex === 0}
-              aria-label="Giảm cỡ chữ ngữ liệu"
-              title="Giảm cỡ chữ"
+              aria-label="Giảm cỡ chữ đọc"
+              title="Giảm cỡ chữ đọc (đồng bộ cài đặt Aa)"
             >
               A−
             </button>
-            <span className="reading-font-indicator font-mono" aria-live="polite">
-              {currentSize.label}
+            <span
+              className="reading-font-indicator font-mono"
+              aria-live="polite"
+            >
+              {FONT_SIZE_LABELS[fontScale] ?? 'Vừa'}
             </span>
             <button
               type="button"
               className="reading-font-btn"
-              onClick={() =>
-                setSizeIndex((i) => Math.min(FONT_SIZES.length - 1, i + 1))
-              }
-              disabled={sizeIndex === FONT_SIZES.length - 1}
-              aria-label="Tăng cỡ chữ ngữ liệu"
-              title="Tăng cỡ chữ"
+              onClick={handleIncreaseFont}
+              disabled={sizeIndex === FONT_SCALES.length - 1}
+              aria-label="Tăng cỡ chữ đọc"
+              title="Tăng cỡ chữ đọc (đồng bộ cài đặt Aa)"
             >
               A+
             </button>
@@ -248,19 +286,31 @@ export default function PassagePane({
       </header>
 
       {activeAnchorIds.length > 0 && (
-        <div className="passage-inspect-banner" role="status" aria-live="polite">
-          <div className="passage-inspect-info">
-            <span className="passage-inspect-kicker font-mono">
-              Đang soi dẫn chứng
-              {activeInspection?.questionNumber
-                ? ` • Câu ${activeInspection.questionNumber}`
-                : ''}
+        <div
+          className="passage-inspect-banner"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="passage-inspect-line">
+            <span className="passage-inspect-dot" aria-hidden="true" />
+            <span className="passage-inspect-summary">
+              <span className="passage-inspect-q font-mono">
+                {activeInspection?.questionNumber
+                  ? `Câu ${activeInspection.questionNumber}`
+                  : 'Dẫn chứng'}
+              </span>
+              {activeInspection?.layerLabel && (
+                <>
+                  <span className="passage-meta-dot" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="passage-inspect-layer">
+                    {activeInspection.layerLabel}
+                  </span>
+                </>
+              )}
             </span>
-            {activeInspection?.layerLabel && (
-              <strong className="passage-inspect-label">
-                {activeInspection.layerLabel}
-              </strong>
-            )}
+
             {matchedLocations.length > 0 && (
               <div className="passage-inspect-jumps">
                 {matchedLocations.map((loc, idx) => (
@@ -282,16 +332,17 @@ export default function PassagePane({
 
           <button
             type="button"
-            className="btn btn-secondary btn-sm passage-clear-btn"
+            className="passage-clear-icon-btn"
             onClick={onClearAnchors}
-            aria-label="Xóa tô sáng dẫn chứng trong ngữ liệu"
+            aria-label="Bỏ tô sáng dẫn chứng trong ngữ liệu"
+            title="Bỏ tô sáng dẫn chứng"
           >
-            ✕ Bỏ tô sáng
+            ✕
           </button>
         </div>
       )}
 
-      <div className="reading-paper-body" data-size={currentSize.id}>
+      <div className="reading-paper-body passage-pane-body">
         {exam.passage.map((block, index) => {
           const isBlockDirectlyActive = activeSet.has(block.id);
           const hasActiveHighlightInside = (block.highlights ?? []).some((hl) =>
@@ -303,7 +354,7 @@ export default function PassagePane({
           return (
             <div
               key={block.id}
-              className="reading-paragraph"
+              className="reading-paragraph passage-paragraph"
               data-paragraph-id={block.id}
               data-highlighted={isBlockDirectlyActive ? 'true' : 'false'}
               data-has-anchor={hasActiveHighlightInside ? 'true' : 'false'}
@@ -321,15 +372,15 @@ export default function PassagePane({
         })}
       </div>
 
-      <footer className="reading-paper-footer">
+      <footer className="reading-paper-footer passage-pane-footer">
         <span className="font-mono">
-          Độ dài: {exam.wordCount} chữ (chuẩn Sở ≤ 700 chữ) •{' '}
-          {exam.passage.length} {isPoem ? 'khổ thơ' : 'đoạn văn'}
+          {exam.wordCount} chữ (≤ 700) · {exam.passage.length}{' '}
+          {isPoem ? 'khổ thơ' : 'đoạn văn'}
         </span>
         <span className="passage-footer-hint">
           {activeAnchorIds.length > 0
             ? `Đang tô sáng ${matchedLocations.length} vị trí dẫn chứng`
-            : `${totalAnchors} neo dẫn chứng sẵn sàng — bấm "Soi dẫn chứng" bên phải`}
+            : `${totalAnchors} neo dẫn chứng — bấm "Soi dẫn chứng" bên phải`}
         </span>
       </footer>
     </article>
