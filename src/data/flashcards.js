@@ -4,7 +4,7 @@
  * - Phase 2: Khởi tạo trọn bộ thẻ cho Ma trận Sở TP.HCM & 10 Dạng Nhận biết (`flashcardsNhanBiet`).
  * - Phase 3: Bổ sung trọn bộ thẻ cho 7 Dạng Thông hiểu (`flashcardsThongHieu`) &
  *   3 Dạng Vận dụng Câu 5 kèm mẫu câu mở đầu – chuyển ý (`flashcardsVanDung`).
- * - Phase 4: Sẽ bổ sung thẻ cho 4 Chuyên đề Tiếng Việt (Phụ lục 6).
+ * - Phase 4: Bổ sung trọn bộ thẻ cho 4 Chuyên đề Tiếng Việt Phụ lục 6 (`flashcardsTiengViet`).
  *
  * Nguồn học thuật: `docs/cam-nang-goc-ngu-van-12-tphcm.md`
  * Hợp đồng dữ liệu: `FlashcardItem` trong `src/schemas/contentSchemas.js`
@@ -281,12 +281,89 @@ export const flashcardsVanDung = [
   },
 ];
 
+/** @type {import('../schemas/contentSchemas.js').FlashcardItem[]} */
+export const flashcardsTiengViet = [
+  {
+    id: 'fc-tv-01a',
+    category: 'tieng-viet',
+    tag: 'Phụ lục 6 • Nói mỉa',
+    front: 'Bản chất và dấu hiệu nhận diện nhanh biện pháp tu từ Nói mỉa trong đề Đọc hiểu?',
+    back: '• Bản chất: Dùng từ ngữ có nghĩa bề ngoài khen ngợi, lịch sự, trang trọng nhưng đặt trong ngữ cảnh đối lập nhằm châm biếm, chê bai ngược lại.\n• Dấu hiệu: Từ khen đặt trong ngoặc kép ("tài năng", "nhà đạo đức", "người có hiếu") hoặc giọng trang trọng quá mức đặt cạnh hành vi lố bịch, tầm thường.',
+    tip: 'Tuyệt đối không hiểu từ khen theo nghĩa đen; luôn đối chiếu lời khen với hành vi thực tế trong ngữ cảnh.',
+    linkedId: 'noi-mia',
+  },
+  {
+    id: 'fc-tv-01b',
+    category: 'tieng-viet',
+    tag: 'Phụ lục 6 • Công thức Nói mỉa',
+    front: 'Công thức trả lời đạt trọn 1,0đ cho câu hỏi phân tích biện pháp Nói mỉa gồm những ý nào?',
+    back: '• Chỉ ra (0,25đ): Gọi tên "nói mỉa" + trích nguyên văn từ ngữ trong ngoặc kép "...".\n• 3 tác dụng (0,75đ):\n  1) Tạo sắc thái châm biếm, mỉa mai sâu cay, hài hước mà thấm thía.\n  2) Vạch trần bản chất giả tạo / lố bịch / thói hư tật xấu của đối tượng.\n  3) Thể hiện thái độ phê phán, khinh bỉ, không đồng tình của tác giả.',
+    tip: 'Phải gắn rõ bản chất xấu của đối tượng cụ thể trong văn bản để ăn trọn điểm nội dung.',
+    linkedId: 'noi-mia',
+  },
+  {
+    id: 'fc-tv-02a',
+    category: 'tieng-viet',
+    tag: 'Phụ lục 6 • Nghịch ngữ',
+    front: 'Bản chất của Nghịch ngữ là gì? Kể nhanh 5 ví dụ kinh điển trong cẩm nang TP.HCM?',
+    back: '• Bản chất: Kết hợp trực tiếp hai từ/cụm từ có nghĩa đối lập, trái ngược nhau trong CÙNG một cụm từ hoặc mệnh đề (tưởng vô lí ở bề mặt nhưng rất có lí ở tầng nghĩa sâu).\n• 5 ví dụ kinh điển: (1) Hạnh phúc của một tang gia, (2) tiếng im lặng gào thét, (3) chết đứng, (4) vinh quang đắng cay, (5) kẻ ăn mày giàu có.',
+    tip: 'Phân biệt nhanh: Nói mỉa là lời khen ngược ngữ cảnh; Nghịch ngữ là 2 yếu tố trái nghĩa A–B ghép thẳng vào nhau.',
+    linkedId: 'nghich-ngu',
+  },
+  {
+    id: 'fc-tv-02b',
+    category: 'tieng-viet',
+    tag: 'Phụ lục 6 • Công thức Nghịch ngữ',
+    front: 'Công thức trả lời đạt trọn 1,0đ cho câu hỏi phân tích Nghịch ngữ?',
+    back: '• Chỉ ra (0,25đ): Trích cụm nghịch ngữ "..." và tách rõ cặp yếu tố đối lập [A] – [B].\n• 3 tác dụng (0,75đ):\n  1) Tạo ấn tượng mạnh mẽ, gây bất ngờ về nhận thức, kích thích suy ngẫm.\n  2) Làm nổi bật sự mâu thuẫn trớ trêu, nghịch lí sâu sắc của hiện thực / tâm trạng.\n  3) Thể hiện thái độ châm biếm sắc bén / xót xa / chiêm nghiệm sâu sắc của tác giả.',
+    tip: 'Nhớ mở ngoặc tách rõ 2 cực đối lập A và B ngay trong câu Chỉ ra.',
+    linkedId: 'nghich-ngu',
+  },
+  {
+    id: 'fc-tv-03a',
+    category: 'tieng-viet',
+    tag: 'Phụ lục 6 • 4 kiểu Lỗi logic',
+    front: 'Kể tên 4 kiểu Lỗi logic thường ra thi nhất theo Phụ lục 6 (kèm 1 dấu hiệu nhận biết mỗi kiểu)?',
+    back: '1) Đánh đồng khái niệm bao hàm và bị bao hàm (VD: "Học sinh, sinh viên và thanh niên...").\n2) Liệt kê không cùng phạm trù (VD: "thông minh, tốt bụng và có mái tóc đen").\n3) Mâu thuẫn ngữ nghĩa giữa các vế câu (VD: "Mọi người đều ủng hộ... chỉ vài người phản đối... không ai đồng tình").\n4) Dùng sai quan hệ từ nhân quả / tương phản (VD: "Tuy trời mưa to nhưng đường rất trơn").',
+    tip: 'Khi thấy "và", "tất cả / mọi người" hoặc cặp "Tuy... nhưng... / Vì... nên..." hãy kiểm tra logic ngay.',
+    linkedId: 'loi-logic',
+  },
+  {
+    id: 'fc-tv-03b',
+    category: 'tieng-viet',
+    tag: 'Phụ lục 6 • Công thức sửa Lỗi logic',
+    front: 'Công thức 2 bước bắt buộc khi làm câu Lỗi logic và sai lầm chí mạng khiến mất ngay 0,5đ?',
+    back: '1) Chỉ ra lỗi (0,50đ): Gọi đúng tên 1 trong 4 kiểu lỗi + giải thích ngắn 1 dòng vì sao vô lí.\n2) Cách sửa (0,50đ): Viết lại TRỌN VẸN cả câu mới hoàn chỉnh đã khắc phục lỗi logic.\n• Sai lầm chí mạng: Chỉ ghi tắt "bỏ từ X" hay "thay Tuy bằng Vì" mà không chép lại nguyên câu mới → mất trắng 0,50đ phần sửa.',
+    tip: 'Luôn kiểm tra dấu chấm cuối câu và đầy đủ chủ – vị cho câu viết lại.',
+    linkedId: 'loi-logic',
+  },
+  {
+    id: 'fc-tv-04a',
+    category: 'tieng-viet',
+    tag: 'Phụ lục 6 • 2 kiểu Câu mơ hồ',
+    front: 'Phân biệt 2 kiểu Câu mơ hồ hay ra thi nhất theo Phụ lục 6 (kèm ví dụ kinh điển)?',
+    back: '1) Mơ hồ do cấu trúc ngữ pháp: Không rõ thành phần phụ bổ nghĩa cho đối tượng nào hoặc quan hệ từ "của" nhập nhằng (VD: "Bức ảnh của Lan", "Cấm chó và người không có nhiệm vụ vào đây").\n2) Mơ hồ do từ đa nghĩa / đồng âm thiếu ngữ cảnh (VD: "Con ngựa đá con ngựa đá", "Anh ấy đang ra ngân hàng").',
+    tip: 'Thử đặt 2 câu hỏi khác nhau về cùng một câu: nếu cả 2 cách hiểu đều hợp ngữ pháp → câu bị mơ hồ.',
+    linkedId: 'cau-mo-ho',
+  },
+  {
+    id: 'fc-tv-04b',
+    category: 'tieng-viet',
+    tag: 'Phụ lục 6 • Công thức sửa Câu mơ hồ',
+    front: 'Công thức 3 bước ăn tuyệt đối 1,0đ cho câu Lỗi câu mơ hồ và cách sửa?',
+    back: '1) Chỉ ra nguyên nhân (0,25đ): Do cấu trúc ngữ pháp hay do từ đa nghĩa/đồng âm "...".\n2) Tách rõ 2 cách hiểu (0,25đ): Gạch đầu dòng riêng "Cách hiểu 1: ..." và "Cách hiểu 2: ...".\n3) Cách sửa (0,50đ): Thêm hoặc thay đổi từ ngữ rồi viết lại TRỌN VẸN câu mới chỉ còn DUY NHẤT 1 nghĩa tường minh.',
+    tip: 'Thiếu một trong hai gạch đầu dòng Cách hiểu 1 / Cách hiểu 2 hoặc không viết lại trọn câu sẽ bị trừ điểm ngay.',
+    linkedId: 'cau-mo-ho',
+  },
+];
+
 /**
- * Danh sách thẻ lật xuất mặc định của module `flashcards.js`.
- * Phase 4 sẽ bổ sung thêm `flashcardsTiengViet` cho 4 Chuyên đề Tiếng Việt (Phụ lục 6).
+ * Danh sách thẻ lật xuất mặc định của module `flashcards.js`
+ * (trọn bộ Nhận biết – Thông hiểu – Tiếng Việt Phụ lục 6 – Vận dụng Câu 5).
  */
 export const flashcards = [
   ...flashcardsNhanBiet,
   ...flashcardsThongHieu,
+  ...flashcardsTiengViet,
   ...flashcardsVanDung,
 ];

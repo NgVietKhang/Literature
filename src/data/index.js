@@ -4,27 +4,26 @@
  * - Phase 0 → Phase 1: trỏ tới `fixtures/seedData.js` (`DATA_MODE = 'seed'`).
  * - Phase 2: nối dữ liệu thật cho `overview.js`, 10 dạng Nhận biết (`lessonsNhanBiet.js`)
  *   và bộ thẻ lật Nhận biết (`flashcards.js`).
- * - Phase 3 (hiện tại): nối trọn bộ 20/20 dạng câu hỏi thật (`lessonsNhanBiet.js` +
- *   `lessonsThongHieu.js` + `lessonsVanDung.js`) cùng bộ thẻ lật Nhận biết – Thông hiểu – Vận dụng;
- *   giữ phần dữ liệu seed cho Tiếng Việt, Checklist, Ngân hàng bài tập và Đề mẫu (Phase 4–7)
- *   với cầu nối đối xứng `de-seed-01`.
- * - Phase 4 → Phase 7: tiếp tục thay thế phần seed còn lại tới `DATA_MODE = 'full'`.
+ * - Phase 3: nối trọn bộ 20/20 dạng câu hỏi thật (`lessonsNhanBiet.js` +
+ *   `lessonsThongHieu.js` + `lessonsVanDung.js`) cùng bộ thẻ lật Nhận biết – Thông hiểu – Vận dụng.
+ * - Phase 4 (hiện tại): nối trọn bộ dữ liệu thật cho 4 Chuyên đề Tiếng Việt (`vietnameseTopics.js`),
+ *   Checklist 3 phút (`checklist.js`), Ngân hàng Luyện tập & Xưởng Câu 5 (`practiceBank.js`) và
+ *   toàn bộ bộ thẻ lật (`flashcards.js`, đã gồm `flashcardsTiengViet`); chỉ còn giữ tạm `seedExams`
+ *   cùng cầu nối đối xứng `de-seed-01` cho tới Phase 5–7.
+ * - Phase 5 → Phase 7: thay thế `seedExams` bằng bộ 9 đề mẫu hoàn chỉnh tới `DATA_MODE = 'full'`.
  */
 
-import {
-  seedChecklist,
-  seedExams,
-  seedFlashcards,
-  seedPracticeBank,
-  seedVietnameseTopics,
-} from './fixtures/seedData.js';
+import { checklist as checklistData } from './checklist.js';
+import { seedExams } from './fixtures/seedData.js';
 import { flashcards as authoredFlashcards } from './flashcards.js';
 import { lessonsNhanBiet } from './lessonsNhanBiet.js';
 import { lessonsThongHieu } from './lessonsThongHieu.js';
 import { lessonsVanDung } from './lessonsVanDung.js';
 import { overview as overviewData } from './overview.js';
+import { practiceBank as practiceBankData } from './practiceBank.js';
+import { vietnameseTopics as authoredVietnameseTopics } from './vietnameseTopics.js';
 
-export const DATA_MODE = 'phase-3';
+export const DATA_MODE = 'phase-4';
 
 // Cầu nối tạm thời giữ đối xứng liên kết hai chiều với đề seed `de-seed-01`
 // (sẽ gỡ bỏ khi Phase 5–7 thay thế `seedExams` bằng bộ 9 đề mẫu hoàn chỉnh).
@@ -32,6 +31,10 @@ const SEED_EXAM_LESSON_BRIDGE = Object.freeze({
   'dang-01': ['de-seed-01'],
   'dang-11': ['de-seed-01'],
   'dang-18': ['de-seed-01'],
+});
+
+const SEED_EXAM_TOPIC_BRIDGE = Object.freeze({
+  'noi-mia': ['de-seed-01'],
 });
 
 const allAuthoredLessons = [...lessonsNhanBiet, ...lessonsThongHieu, ...lessonsVanDung];
@@ -45,17 +48,22 @@ const hydratedLessons = allAuthoredLessons.map((lesson) => {
   };
 });
 
-// Chỉ giữ lại thẻ seed thuộc chuyên đề Tiếng Việt (Phase 4 chưa biên soạn),
-// bỏ thẻ seed `fc-seed-01` bị trùng Dạng 11 đã có đầy đủ trong `flashcards.js`.
-const pendingSeedFlashcards = seedFlashcards.filter((card) => card.category === 'tieng-viet');
+const hydratedVietnameseTopics = authoredVietnameseTopics.map((topic) => {
+  const bridgedExamIds = SEED_EXAM_TOPIC_BRIDGE[topic.id];
+  if (!bridgedExamIds) return topic;
+  return {
+    ...topic,
+    relatedExamIds: Array.from(new Set([...topic.relatedExamIds, ...bridgedExamIds])),
+  };
+});
 
 export const overview = overviewData;
 export const lessons = hydratedLessons;
-export const vietnameseTopics = seedVietnameseTopics;
+export const vietnameseTopics = hydratedVietnameseTopics;
 export const exams = seedExams;
-export const practiceBank = seedPracticeBank;
-export const flashcards = [...authoredFlashcards, ...pendingSeedFlashcards];
-export const checklist = seedChecklist;
+export const practiceBank = practiceBankData;
+export const flashcards = authoredFlashcards;
+export const checklist = checklistData;
 
 export const dataset = {
   overview,
