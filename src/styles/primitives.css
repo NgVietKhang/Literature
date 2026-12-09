@@ -1538,37 +1538,69 @@
 }
 
 /* --------------------------------------------------------------------------
-   9. UI Primitive — FormulaBox
+   9. UI Primitive — FormulaBox 2.0 (Flattened + Điền ví dụ + Sao chép)
    -------------------------------------------------------------------------- */
 .formula-box {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
+  border: 1px solid var(--border-paper);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
 
 .formula-box-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--space-3);
-  flex-wrap: wrap;
   padding: var(--space-4) var(--space-5);
   background-color: var(--bg-paper-tint);
   border-bottom: 1px solid var(--border-hairline);
 }
 
+.formula-box-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.formula-box-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
 .formula-box-title {
   font-family: var(--font-serif);
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--ink-primary);
+  line-height: 1.32;
 }
 
 .formula-box-subtitle {
   font-size: var(--text-xs);
   color: var(--ink-secondary);
-  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.formula-box-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.formula-mode-switch .segmented-tab {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 0.74rem;
+}
+
+.formula-copy-btn {
+  min-height: 32px;
+  flex: 0 0 auto;
 }
 
 .formula-steps {
@@ -1613,22 +1645,35 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 600;
   background-color: var(--bg-subtle);
-  color: var(--ink-primary);
-  border: 1px solid var(--border-hairline);
+  color: var(--ink-secondary);
   flex: 0 0 auto;
 }
 
+.formula-step-points {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--accent-jade-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.formula-box[data-tone='thong-hieu'] .formula-step-points,
+.formula-box[data-tone='ochre'] .formula-step-points {
+  color: var(--accent-ochre-ink);
+}
+
+.formula-box[data-tone='van-dung'] .formula-step-points,
+.formula-box[data-tone='vermilion'] .formula-step-points {
+  color: var(--accent-vermilion-ink);
+}
+
+/* Phẳng hóa: bỏ khung lồng hộp, đặt dòng công thức trực tiếp trên trang giấy */
 .formula-template {
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--bg-paper-tint);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-hairline);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  padding: 2px 0 2px 30px;
+  font-size: var(--text-base);
+  line-height: var(--leading-reading);
   color: var(--ink-primary);
 }
 
@@ -1637,14 +1682,25 @@
   padding: 1px 6px;
   margin: 0 1px;
   border-radius: var(--radius-xs);
-  background-color: var(--accent-jade-soft);
+  background-color: var(--surface-tint-jade);
   color: var(--accent-jade-ink);
   border: 1px dashed var(--border-jade);
   font-weight: 600;
-  font-size: 0.92em;
+  font-size: 0.94em;
+  line-height: inherit;
   transition:
-    background-color var(--dur-fast),
-    color var(--dur-fast);
+    background-color var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial),
+    color var(--dur-fast) var(--ease-editorial);
+}
+
+.formula-token-btn[data-filled='true'] {
+  background-color: var(--accent-jade-soft);
+  color: var(--accent-jade-ink);
+  border: 0;
+  border-bottom: 1.5px solid var(--accent-jade);
+  border-radius: 3px 3px 0 0;
+  padding: 1px 4px;
 }
 
 .formula-token-btn:hover,
@@ -1653,19 +1709,47 @@
   color: var(--ink-on-accent);
   border-style: solid;
   border-color: var(--accent-jade);
+  border-radius: var(--radius-xs);
 }
 
 .formula-token-popover {
-  margin-top: var(--space-2);
+  margin: var(--space-1) 0 var(--space-1) 30px;
   padding: var(--space-3) var(--space-4);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-strong);
+  background-color: var(--bg-paper-tint);
+  border: 1px solid var(--border-jade);
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
+  line-height: 1.55;
   color: var(--ink-secondary);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
+}
+
+.formula-token-popover-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.formula-token-close {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  font-size: 1rem;
+  line-height: 1;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+
+.formula-token-close:hover {
+  background-color: var(--bg-subtle);
+  color: var(--ink-primary);
 }
 
 .formula-token-popover strong {
@@ -1673,9 +1757,15 @@
 }
 
 .formula-step-tip {
+  padding-left: 30px;
   font-size: var(--text-xs);
   color: var(--ink-secondary);
-  line-height: 1.5;
+  line-height: 1.55;
+}
+
+.formula-step-tip strong {
+  color: var(--ink-primary);
+  font-weight: 600;
 }
 
 @media (max-width: 640px) {
@@ -1683,14 +1773,36 @@
   .formula-step {
     padding-inline: var(--space-4);
   }
+
+  .formula-template,
+  .formula-step-tip {
+    padding-left: 0;
+  }
+
+  .formula-token-popover {
+    margin-left: 0;
+  }
+
+  .formula-box-controls {
+    align-items: stretch;
+  }
+
+  .formula-mode-switch {
+    flex: 1 1 auto;
+  }
+
+  .formula-copy-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* --------------------------------------------------------------------------
-   10. UI Primitive — ComparisonSplit
+   10. UI Primitive — ComparisonSplit 2.0 (Tương phản dịu + Chuyển nhanh Mobile)
    -------------------------------------------------------------------------- */
 .comparison-split {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
+  border: 1px solid var(--border-paper);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
@@ -1708,9 +1820,22 @@
 
 .comparison-title {
   font-family: var(--font-serif);
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--ink-primary);
+  line-height: 1.3;
+}
+
+.comparison-redink-btn.is-on {
+  background-color: var(--accent-vermilion-soft);
+  color: var(--accent-vermilion-ink);
+  border-color: var(--border-vermilion);
+}
+
+.comparison-redink-btn.is-on:hover {
+  background-color: var(--accent-vermilion);
+  color: var(--ink-on-accent);
+  border-color: var(--accent-vermilion);
 }
 
 .comparison-context {
@@ -1723,6 +1848,7 @@
 .comparison-context-quote {
   font-family: var(--font-serif);
   font-style: italic;
+  font-size: var(--text-base);
   color: var(--ink-primary);
   margin-bottom: var(--space-2);
   line-height: var(--leading-reading);
@@ -1731,7 +1857,18 @@
 .comparison-context-question {
   font-size: var(--text-xs);
   color: var(--ink-secondary);
-  font-weight: 500;
+  line-height: 1.5;
+}
+
+.comparison-context-question strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.comparison-mobile-switcher {
+  display: none;
+  padding: var(--space-3) var(--space-4) 0;
+  background-color: var(--bg-surface);
 }
 
 .comparison-columns {
@@ -1747,7 +1884,12 @@
 }
 
 .comparison-col--good {
+  background-color: var(--surface-tint-jade);
   border-right: 1px solid var(--border-hairline);
+}
+
+.comparison-col--weak {
+  background-color: var(--bg-surface);
 }
 
 .comparison-col-head {
@@ -1755,14 +1897,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--border-hairline);
 }
 
 .comparison-col-label {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 7px;
   font-size: var(--text-sm);
   font-weight: 600;
 }
@@ -1775,13 +1915,27 @@
   color: var(--accent-vermilion-ink);
 }
 
+.comparison-col-meta {
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.comparison-col-meta--good {
+  color: var(--accent-jade-ink);
+}
+
+.comparison-col-meta--weak {
+  color: var(--accent-vermilion-ink);
+}
+
 .comparison-answer-list {
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   line-height: var(--leading-normal);
+  color: var(--ink-primary);
 }
 
 .comparison-answer-list li {
@@ -1798,7 +1952,7 @@
 }
 
 .comparison-weak-text {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   line-height: var(--leading-normal);
   color: var(--ink-primary);
 }
@@ -1820,12 +1974,12 @@
 
 .comparison-diagnosis {
   margin-top: auto;
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
   background-color: var(--surface-tint-vermilion);
   border: 1px solid var(--border-vermilion);
   font-size: var(--text-xs);
-  line-height: 1.55;
+  line-height: 1.58;
   color: var(--ink-primary);
 }
 
@@ -1834,12 +1988,27 @@
 }
 
 @media (max-width: 768px) {
+  .comparison-mobile-switcher {
+    display: block;
+  }
+
   .comparison-columns {
     grid-template-columns: 1fr;
   }
 
   .comparison-col--good {
     border-right: 0;
+  }
+
+  .comparison-columns[data-mobile-view='good'] .comparison-col--weak {
+    display: none;
+  }
+
+  .comparison-columns[data-mobile-view='weak'] .comparison-col--good {
+    display: none;
+  }
+
+  .comparison-columns[data-mobile-view='both'] .comparison-col--good {
     border-bottom: 1px solid var(--border-hairline);
   }
 
