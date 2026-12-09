@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DATA_MODE } from '../../data/index.js';
 import { useTheme } from '../../hooks/useTheme.js';
+import FloatingExamTimer from '../practice/FloatingExamTimer.jsx';
 import SearchModal from './SearchModal.jsx';
 import Sidebar from './Sidebar.jsx';
 import TopBar from './TopBar.jsx';
@@ -77,6 +78,7 @@ export default function AppShell({ children, wide = false }) {
         </footer>
       </div>
 
+      <FloatingExamTimer />
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   );

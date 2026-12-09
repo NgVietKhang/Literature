@@ -11,6 +11,7 @@ import {
   lessons,
   overview,
 } from '../data/index.js';
+import { useStudyProgress } from '../hooks/useStudyProgress.js';
 import {
   EXAM_GROUP_META,
   findExamsForMatrixGenre,
@@ -40,8 +41,16 @@ const TIMELINE_SHORTCUTS = {
   },
 };
 
+function formatScoreVN(points) {
+  const fixed = Number.isInteger(points * 10)
+    ? points.toFixed(1)
+    : points.toFixed(2);
+  return `${fixed.replace('.', ',')}đ`;
+}
+
 export default function HomePage() {
   const stats = useMemo(() => getDatasetStats(), []);
+  const { progress, summary } = useStudyProgress();
   const [activeStageId, setActiveStageId] = useState(
     overview.timeAllocation[0]?.id ?? 'stage-nb',
   );
@@ -140,6 +149,63 @@ export default function HomePage() {
           </div>
         </div>
       </header>
+
+      {/* ====================================================================
+          TIẾN ĐỘ ÔN TẬP THỰC TẾ (ĐỒNG BỘ LOCALSTORAGE)
+          ==================================================================== */}
+      <section
+        className="paper-card home-progress-strip"
+        aria-label="Tiến độ ôn tập hiện tại của bạn"
+      >
+        <div className="home-progress-left">
+          <ProgressRing
+            value={summary.overallPercent}
+            max={100}
+            size={64}
+            strokeWidth={4.5}
+            tone={summary.overallPercent >= 60 ? 'jade' : 'vermilion'}
+            displayValue={`${summary.overallPercent}%`}
+            label="Tiến độ chinh phục 5,0đ của bạn"
+            sublabel="Tự động lưu trên trình duyệt • Hỗ trợ xuất/nhập JSON"
+          />
+        </div>
+
+        <div className="home-progress-badges">
+          <Link to="/dang-bai" className="home-progress-chip">
+            <span className="font-mono">
+              {summary.masteredLessonsCount}/{summary.totalLessons}
+            </span>
+            <span>Dạng nắm vững</span>
+          </Link>
+          <Link to="/de-mau" className="home-progress-chip">
+            <span className="font-mono">
+              {summary.gradedExamsCount}/{summary.totalExams}
+            </span>
+            <span>Đề tự chấm ({summary.viewedExamsCount} đã xem)</span>
+          </Link>
+          <Link to="/luyen-tap?tab=essay" className="home-progress-chip">
+            <span className="font-mono">
+              {summary.gradedEssaysCount}/{summary.totalEssays}
+            </span>
+            <span>Câu 5 tự chấm</span>
+          </Link>
+          <Link to="/on-cap-toc" className="home-progress-chip">
+            <span className="font-mono">
+              {summary.knownFlashcardsCount}/{summary.totalFlashcards}
+            </span>
+            <span>Flashcard thuộc</span>
+          </Link>
+        </div>
+
+        <div className="home-progress-actions">
+          <Link to="/luyen-tap" className="btn btn-primary btn-sm">
+            Vào Phòng Luyện tập →
+          </Link>
+          <Link to="/on-cap-toc" className="btn btn-secondary btn-sm">
+            Ôn cấp tốc
+          </Link>
+        </div>
+      </section>
 
       {/* ====================================================================
           01 • SƠ ĐỒ PHÂN BỔ ĐIỂM 5,0Đ
@@ -489,7 +555,9 @@ export default function HomePage() {
           <Link to="/dang-bai" className="stat-tile">
             <span className="stat-tile-value font-mono">{stats.lessonsCount}</span>
             <span className="stat-tile-label">Dạng câu hỏi</span>
-            <span className="stat-tile-meta">10 NB • 7 TH • 3 VD</span>
+            <span className="stat-tile-meta">
+              Đã nắm vững: {summary.masteredLessonsCount}/{stats.lessonsCount}
+            </span>
           </Link>
           <Link to="/tieng-viet" className="stat-tile">
             <span className="stat-tile-value font-mono">{stats.vietnameseTopicsCount}</span>
@@ -499,19 +567,23 @@ export default function HomePage() {
           <Link to="/de-mau" className="stat-tile">
             <span className="stat-tile-value font-mono">{stats.examsCount}</span>
             <span className="stat-tile-label">Đề Đọc hiểu mẫu</span>
-            <span className="stat-tile-meta">{stats.examQuestionsCount} câu • 45,0 điểm</span>
+            <span className="stat-tile-meta">
+              Đã soi {summary.viewedExamsCount}/{stats.examsCount} • Tự chấm {summary.gradedExamsCount}
+            </span>
           </Link>
           <Link to="/luyen-tap" className="stat-tile">
             <span className="stat-tile-value font-mono">{practiceTotal}</span>
             <span className="stat-tile-label">Bài luyện tập</span>
             <span className="stat-tile-meta">
-              {stats.quickQuizzesCount} quiz • {stats.errorFixCount} sửa lỗi • {stats.essayPromptsCount} Câu 5
+              {summary.completedErrorFixCount}/{stats.errorFixCount} sửa lỗi • {summary.gradedEssaysCount}/{stats.essayPromptsCount} Câu 5
             </span>
           </Link>
           <Link to="/on-cap-toc" className="stat-tile">
             <span className="stat-tile-value font-mono">{stats.flashcardsCount}</span>
             <span className="stat-tile-label">Thẻ Flashcard</span>
-            <span className="stat-tile-meta">+ {stats.checklistCount} mục Checklist 3p</span>
+            <span className="stat-tile-meta">
+              Thuộc {summary.knownFlashcardsCount}/{stats.flashcardsCount} • Checklist {summary.checkedChecklistCount}/{stats.checklistCount}
+            </span>
           </Link>
         </div>
 
@@ -533,6 +605,12 @@ export default function HomePage() {
                         .filter(Boolean),
                     ),
                   );
+                  const examProg = progress.exams[exam.id];
+                  const isSelfGraded =
+                    examProg?.selfGraded &&
+                    (examProg.checkedSegmentIds?.length ?? 0) > 0;
+                  const isViewed = Boolean(examProg?.viewed);
+
                   return (
                     <li key={exam.id}>
                       <Link to={`/de-mau/${exam.id}`} className="exam-shortcut-item">
@@ -540,9 +618,19 @@ export default function HomePage() {
                           <span className="exam-shortcut-code font-mono">
                             Đề 0{idx + 1}
                           </span>
-                          <span className="exam-shortcut-words font-mono">
-                            {exam.wordCount} chữ
-                          </span>
+                          {isSelfGraded ? (
+                            <span className="mastery-mini-badge mastery-mini-badge--done font-mono">
+                              ✓ {formatScoreVN(examProg.score)}/5,0đ
+                            </span>
+                          ) : isViewed ? (
+                            <span className="mastery-mini-badge mastery-mini-badge--viewed">
+                              Đã xem
+                            </span>
+                          ) : (
+                            <span className="exam-shortcut-words font-mono">
+                              {exam.wordCount} chữ
+                            </span>
+                          )}
                         </div>
                         <span className="exam-shortcut-title">{exam.title}</span>
                         <span className="exam-shortcut-sub">{exam.subGenre}</span>

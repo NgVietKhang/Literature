@@ -5,6 +5,7 @@ import LessonFilterBar from '../components/lessons/LessonFilterBar.jsx';
 import LessonList from '../components/lessons/LessonList.jsx';
 import { ScorePill } from '../components/ui/index.js';
 import { lessons } from '../data/index.js';
+import { useStudyProgress } from '../hooks/useStudyProgress.js';
 import {
   GENRE_META,
   LEVEL_META,
@@ -44,6 +45,8 @@ export default function LessonsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const listTopRef = useRef(null);
+  const { progress, summary, isLessonMastered, toggleMasteredLesson } =
+    useStudyProgress();
 
   const rawLevel = searchParams.get('level') ?? 'all';
   const rawGenre = searchParams.get('genre') ?? 'all';
@@ -181,6 +184,12 @@ export default function LessonsPage() {
               <ScorePill label="Nhận biết" points="10 dạng" tone="nhan-biet" size="sm" />
               <ScorePill label="Thông hiểu" points="7 dạng" tone="thong-hieu" size="sm" />
               <ScorePill label="Vận dụng" points="3 dạng" tone="van-dung" size="sm" />
+              <ScorePill
+                label="Đã nắm vững"
+                points={`${summary.masteredLessonsCount}/${summary.totalLessons}`}
+                tone={summary.masteredLessonsCount > 0 ? 'jade' : 'neutral'}
+                size="sm"
+              />
             </div>
           </div>
         </div>
@@ -207,6 +216,7 @@ export default function LessonsPage() {
           <LessonList
             lessons={filteredLessons}
             activeLessonId={activeLesson?.id}
+            masteredLessonIds={progress.masteredLessons}
             groupByLevel={groupByLevel}
             onSelectLesson={handleSelectLesson}
             onResetFilters={handleResetFilters}
@@ -219,6 +229,8 @@ export default function LessonsPage() {
               lesson={activeLesson}
               prevLesson={prevLesson}
               nextLesson={nextLesson}
+              isMastered={isLessonMastered(activeLesson.id)}
+              onToggleMastered={() => toggleMasteredLesson(activeLesson.id)}
               onSelectLesson={handleSelectLesson}
               onBackToList={handleBackToList}
             />

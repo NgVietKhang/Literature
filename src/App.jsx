@@ -7,164 +7,19 @@ import {
   useLocation,
 } from 'react-router-dom';
 import AppShell from './components/layout/AppShell.jsx';
-import {
-  CollapsibleSection,
-  ReadingPaper,
-  ScorePill,
-} from './components/ui/index.js';
-import {
-  checklist,
-  flashcards,
-  practiceBank,
-} from './data/index.js';
+import CramPage from './pages/CramPage.jsx';
 import ExamsPage from './pages/ExamsPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LessonsPage from './pages/LessonsPage.jsx';
+import PracticePage from './pages/PracticePage.jsx';
 import VietnamesePage from './pages/VietnamesePage.jsx';
-
-/* --------------------------------------------------------------------------
-   Route 5: `/luyen-tap` — Khung Phòng Luyện tập (chờ hoàn thiện ở Phase 10)
-   -------------------------------------------------------------------------- */
-function PracticePreviewView() {
-  const quiz = practiceBank.quickQuizzes[0];
-  const errorFix = practiceBank.errorFixExercises[0];
-  const essay = practiceBank.essayPrompts[0];
-
-  return (
-    <div className="editorial-stack editorial-stack--lg">
-      <header className="page-header">
-        <div className="page-eyebrow">Phòng Luyện tập &amp; Tự chấm • Chờ triển khai Phase 10</div>
-        <h1 className="page-title">Phòng Luyện tập Tự chấm Ba-rem</h1>
-        <p className="page-subtitle">
-          Kho dữ liệu thật đã sẵn sàng ({practiceBank.quickQuizzes.length} trắc nghiệm,{' '}
-          {practiceBank.errorFixExercises.length} sửa lỗi Tiếng Việt,{' '}
-          {practiceBank.essayPrompts.length} xưởng viết Câu 5). Tương tác làm bài, bộ đếm dòng và
-          lưu <code>localStorage</code> sẽ hoàn thiện ở Phase 10.
-        </p>
-      </header>
-
-      <div className="editorial-grid editorial-grid--3">
-        <article className="paper-card editorial-stack">
-          <ScorePill label="Trắc nghiệm nhanh" tone="nhan-biet" size="sm" />
-          <h3>{quiz.subCategory}</h3>
-          <p className="text-secondary" style={{ fontSize: 'var(--text-sm)' }}>
-            {quiz.question}
-          </p>
-          <span className="meta-tag font-mono">{practiceBank.quickQuizzes.length} câu hỏi</span>
-        </article>
-
-        <article className="paper-card editorial-stack">
-          <ScorePill label="Sửa lỗi Tiếng Việt" tone="thong-hieu" size="sm" />
-          <h3>{errorFix.subType}</h3>
-          <p className="text-secondary" style={{ fontSize: 'var(--text-sm)' }}>
-            “{errorFix.faultySentence}”
-          </p>
-          <span className="meta-tag font-mono">{practiceBank.errorFixExercises.length} bài tập</span>
-        </article>
-
-        <article className="paper-card editorial-stack">
-          <ScorePill label="Xưởng viết Câu 5" points={2.0} tone="van-dung" size="sm" />
-          <h3>{essay.title}</h3>
-          <p className="text-secondary" style={{ fontSize: 'var(--text-sm)' }}>
-            Chuẩn độ dài {essay.targetLines[0]}–{essay.targetLines[1]} dòng •{' '}
-            {essay.rubricSteps.length} bước ba-rem tự chấm.
-          </p>
-          <span className="meta-tag font-mono">{practiceBank.essayPrompts.length} đề luyện</span>
-        </article>
-      </div>
-
-      {essay && (
-        <ReadingPaper
-          eyebrow={`Xưởng viết Câu 5 • Bài mẫu đạt 2,0/2,0đ (${essay.modelEssay.lineCount} dòng)`}
-          title={essay.title}
-          sourceNote={essay.prompt}
-          showFontControls={false}
-        >
-          <p>{essay.modelEssay.text}</p>
-        </ReadingPaper>
-      )}
-    </div>
-  );
-}
-
-/* --------------------------------------------------------------------------
-   Route 6: `/on-cap-toc` — Khung Ôn cấp tốc (chờ hoàn thiện ở Phase 10)
-   -------------------------------------------------------------------------- */
-function CramPreviewView() {
-  return (
-    <div className="editorial-stack editorial-stack--lg">
-      <header className="page-header">
-        <div className="page-eyebrow">Ôn cấp tốc trước giờ thi • Chờ triển khai Phase 10</div>
-        <h1 className="page-title">Flashcard, Đồng hồ 30p &amp; Checklist 3 phút</h1>
-        <p className="page-subtitle">
-          Đã kết nối đủ {flashcards.length} thẻ ghi nhớ và {checklist.length} hạng mục Checklist 3
-          phút cuối giờ. Tương tác lật thẻ 3D và đồng hồ thi thử 30 phút sẽ triển khai ở Phase 10.
-        </p>
-      </header>
-
-      <section className="section-block">
-        <div className="section-heading">
-          <div className="section-heading-left">
-            <span className="section-kicker">Checklist 3 phút cuối giờ</span>
-            <h2>Rà soát chống mất điểm oan</h2>
-          </div>
-        </div>
-        <div className="editorial-stack">
-          {checklist.map((item) => (
-            <CollapsibleSection
-              key={item.id}
-              indexLabel={`0${item.order}`}
-              title={item.title}
-              subtitle={item.riskIfSkipped}
-              defaultOpen
-              badge={<ScorePill label="30 giây" tone="vermilion" size="sm" />}
-            >
-              <p style={{ fontSize: 'var(--text-sm)' }}>
-                <strong>Cách rà nhanh:</strong> {item.quickCheck30s}
-              </p>
-            </CollapsibleSection>
-          ))}
-        </div>
-      </section>
-
-      <section className="section-block">
-        <div className="section-heading">
-          <div className="section-heading-left">
-            <span className="section-kicker">Flashcard công thức ({flashcards.length} thẻ)</span>
-            <h2>Xem trước thẻ ghi nhớ</h2>
-          </div>
-        </div>
-        <div className="editorial-grid editorial-grid--2">
-          {flashcards.slice(0, 6).map((card) => (
-            <CollapsibleSection
-              key={card.id}
-              title={card.front}
-              subtitle={card.tag}
-              defaultOpen={false}
-              badge={<ScorePill label="Lật đáp án" tone="jade" size="sm" />}
-            >
-              <div className="editorial-stack">
-                <p style={{ whiteSpace: 'pre-line', fontSize: 'var(--text-sm)' }}>
-                  {card.back}
-                </p>
-                {card.tip && (
-                  <p className="text-secondary" style={{ fontSize: 'var(--text-xs)' }}>
-                    <strong>Mẹo nhớ:</strong> {card.tip}
-                  </p>
-                )}
-              </div>
-            </CollapsibleSection>
-          ))}
-        </div>
-      </section>
-    </div>
-  );
-}
 
 function RoutedAppShell() {
   const { pathname } = useLocation();
   const isWide =
-    pathname.startsWith('/de-mau') || pathname.startsWith('/dang-bai');
+    pathname.startsWith('/de-mau') ||
+    pathname.startsWith('/dang-bai') ||
+    pathname.startsWith('/luyen-tap');
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -180,8 +35,8 @@ function RoutedAppShell() {
         <Route path="/tieng-viet/:topicId" element={<VietnamesePage />} />
         <Route path="/de-mau" element={<ExamsPage />} />
         <Route path="/de-mau/:examId" element={<ExamsPage />} />
-        <Route path="/luyen-tap" element={<PracticePreviewView />} />
-        <Route path="/on-cap-toc" element={<CramPreviewView />} />
+        <Route path="/luyen-tap" element={<PracticePage />} />
+        <Route path="/on-cap-toc" element={<CramPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

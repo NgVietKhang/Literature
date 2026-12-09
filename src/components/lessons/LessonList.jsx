@@ -11,6 +11,7 @@ import {
 export default function LessonList({
   lessons = [],
   activeLessonId,
+  masteredLessonIds = [],
   groupByLevel = false,
   onSelectLesson,
   onResetFilters,
@@ -36,6 +37,8 @@ export default function LessonList({
     );
   }
 
+  const masteredSet = new Set(masteredLessonIds);
+
   const sections = groupByLevel
     ? ['nhan-biet', 'thong-hieu', 'van-dung']
         .map((levelId) => ({
@@ -60,6 +63,7 @@ export default function LessonList({
           <ul className="lesson-list">
             {section.items.map((lesson) => {
               const isActive = lesson.id === activeLessonId;
+              const isMastered = masteredSet.has(lesson.id);
               const genreMeta = GENRE_META[lesson.genre] ?? GENRE_META.chung;
               return (
                 <li key={lesson.id}>
@@ -67,11 +71,12 @@ export default function LessonList({
                     type="button"
                     className="lesson-list-item"
                     data-active={isActive ? 'true' : 'false'}
+                    data-mastered={isMastered ? 'true' : 'false'}
                     aria-current={isActive ? 'true' : undefined}
                     onClick={() => onSelectLesson(lesson.id)}
                   >
                     <span className="lesson-list-num font-mono">
-                      {formatLessonNumber(lesson.number)}
+                      {isMastered ? '✓' : formatLessonNumber(lesson.number)}
                     </span>
                     <span className="lesson-list-body">
                       <span className="lesson-list-title">{lesson.title}</span>
@@ -85,6 +90,11 @@ export default function LessonList({
                         <span className="lesson-list-tag font-mono">
                           {lesson.relatedExamIds.length} đề
                         </span>
+                        {isMastered && (
+                          <span className="mastery-mini-badge mastery-mini-badge--done">
+                            Đã nắm vững
+                          </span>
+                        )}
                       </span>
                     </span>
                   </button>

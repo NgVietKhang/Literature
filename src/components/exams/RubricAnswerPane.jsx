@@ -4,6 +4,7 @@ import {
   getLessonById,
   getVietnameseTopicById,
 } from '../../data/index.js';
+import { useStudyProgress } from '../../hooks/useStudyProgress.js';
 import {
   formatLessonNumber,
   LEVEL_META,
@@ -96,6 +97,10 @@ function QuestionRubricCard({
   showKeywords,
   activeAnchorIds,
   activeSegmentId,
+  checkedSegmentSet,
+  onToggleSelfGradeSegment,
+  questionDraft = '',
+  onSaveDraft,
   onSetStage,
   onRevealNextLayer,
   onToggleSegment,
@@ -103,6 +108,9 @@ function QuestionRubricCard({
   onClearAnchors,
   isAllView = false,
 }) {
+  const [showDraftBox, setShowDraftBox] = useState(
+    () => Boolean(questionDraft && questionDraft.trim().length > 0),
+  );
   const levelMeta = LEVEL_META[question.level];
   const segments = question.rubricSegments ?? [];
   const revealedSet = new Set(qState.revealedIds);
@@ -166,6 +174,41 @@ function QuestionRubricCard({
       </header>
 
       <h3 className="rubric-question-prompt">{question.prompt}</h3>
+
+      {/* Khung ghi nháp câu trả lời tùy chọn (lưu tự động localStorage) */}
+      {onSaveDraft && (
+        <div className="rubric-draft-wrap">
+          <div className="rubric-draft-head">
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setShowDraftBox((prev) => !prev)}
+              aria-expanded={showDraftBox}
+            >
+              {showDraftBox
+                ? '▾ Ẩn khung nháp câu trả lời'
+                : questionDraft.trim()
+                  ? '▸ Xem bản nháp đã lưu của bạn'
+                  : '▸ Mở khung nháp tự làm Câu ' + question.number}
+            </button>
+            {questionDraft.trim() && (
+              <span className="editor-autosave-tag font-mono">
+                ✓ Đã lưu nháp ({questionDraft.trim().split(/\s+/).length} chữ)
+              </span>
+            )}
+          </div>
+
+          {showDraftBox && (
+            <textarea
+              className="editorial-textarea editorial-textarea--compact"
+              rows={question.number === 5 ? 6 : 3}
+              value={questionDraft}
+              onChange={(e) => onSaveDraft(question.number, e.target.value)}
+              placeholder={`Tự gõ câu trả lời nháp cho Câu ${question.number} trước khi lật ba-rem (tự động lưu)...`}
+            />
+          )}
+        </div>
+      )}
 
       {/* Thanh lộ trình tự học 4 nấc */}
       <div
@@ -364,20 +407,43 @@ function QuestionRubricCard({
                 );
               }
 
+              const isSelfChecked = checkedSegmentSet?.has(seg.id) ?? false;
+
               return (
                 <div
                   key={seg.id}
                   className="rubric-segment-card"
                   data-inspected={isThisSegmentActive ? 'true' : 'false'}
+                  data-self-checked={isSelfChecked ? 'true' : 'false'}
                 >
                   <div className="rubric-segment-head">
                     <strong className="rubric-segment-label">{seg.layerLabel}</strong>
                     <div className="rubric-segment-head-right">
-                      <ScorePill
-                        points={seg.points}
-                        tone={question.level}
-                        size="sm"
-                      />
+                      {onToggleSelfGradeSegment && (
+                        <label
+                          className="rubric-selfgrade-pill"
+                          data-checked={isSelfChecked ? 'true' : 'false'}
+                          title="Tick nếu bài tự làm của bạn đạt lớp ý này"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isSelfChecked}
+                            onChange={() => onToggleSelfGradeSegment(seg.id)}
+                          />
+                          <span className="font-mono">
+                            {isSelfChecked
+                              ? `✓ Đạt +${formatPointVN(seg.points)}`
+                              : `Tự chấm +${formatPointVN(seg.points)}`}
+                          </span>
+                        </label>
+                      )}
+                      {!onToggleSelfGradeSegment && (
+                        <ScorePill
+                          points={seg.points}
+                          tone={question.level}
+                          size="sm"
+                        />
+                      )}
                       {!isAllView && qState.stage === 3 && (
                         <button
                           type="button"
@@ -505,8 +571,25 @@ export default function RubricAnswerPane({
   const [showAllQuestions, setShowAllQuestions] = useState(false);
   // Lưu trạng thái lộ trình 4 nấc theo key `${exam.id}-q-${q.number}` (in-memory trong phiên học)
   const [progressByKey, setProgressByKey] = useState({});
+  const {
+    progress,
+    toggleExamRubricSegment,
+    saveExamQuestionDraft,
+    resetExamSelfGrade,
+  } = useStudyProgress();
 
   const questions = useMemo(() => exam?.questions ?? [], [exam]);
+  const allSegments = useMemo(
+    () => questions.flatMap((q) => q.rubricSegments ?? []),
+    [questions],
+  );
+  const examProg = exam ? progress.exams[exam.id] : null;
+  const checkedSegmentSet = useMemo(
+    () => new Set(examProg?.checkedSegmentIds ?? []),
+    [examProg?.checkedSegmentIds],
+  );
+  const selfGradedScore = examProg?.score ?? 0;
+  const selfGradedCount = examProg?.checkedSegmentIds?.length ?? 0;
   const activeQuestion =
     questions.find((q) => q.number === activeQuestionNum) ?? questions[0];
 
@@ -703,6 +786,29 @@ export default function RubricAnswerPane({
           })}
         </nav>
 
+        <div className="rubric-selfgrade-bar">
+          <div className="rubric-selfgrade-bar-left">
+            <ScorePill
+              label="Tự chấm đề này"
+              points={`${formatPointVN(selfGradedScore)} / 5,0đ`}
+              tone={selfGradedScore >= 4 ? 'jade' : selfGradedCount > 0 ? 'ochre' : 'neutral'}
+              size="sm"
+            />
+            <span className="text-secondary font-mono" style={{ fontSize: 'var(--text-xs)' }}>
+              {selfGradedCount}/{allSegments.length} lớp ý đạt
+            </span>
+          </div>
+          {selfGradedCount > 0 && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => resetExamSelfGrade(exam.id)}
+            >
+              Đặt lại điểm đề này
+            </button>
+          )}
+        </div>
+
         {showAllQuestions && (
           <div className="rubric-all-banner">
             <span>
@@ -730,6 +836,14 @@ export default function RubricAnswerPane({
               showKeywords={showKeywords}
               activeAnchorIds={activeAnchorIds}
               activeSegmentId={activeSegmentId}
+              checkedSegmentSet={checkedSegmentSet}
+              onToggleSelfGradeSegment={(segId) =>
+                toggleExamRubricSegment(exam.id, segId, allSegments)
+              }
+              questionDraft={examProg?.drafts?.[String(q.number)] ?? ''}
+              onSaveDraft={(qNum, text) =>
+                saveExamQuestionDraft(exam.id, qNum, text)
+              }
               onSetStage={handleSetStage}
               onRevealNextLayer={handleRevealNextLayer}
               onToggleSegment={handleToggleSegment}
@@ -748,6 +862,14 @@ export default function RubricAnswerPane({
             showKeywords={showKeywords}
             activeAnchorIds={activeAnchorIds}
             activeSegmentId={activeSegmentId}
+            checkedSegmentSet={checkedSegmentSet}
+            onToggleSelfGradeSegment={(segId) =>
+              toggleExamRubricSegment(exam.id, segId, allSegments)
+            }
+            questionDraft={examProg?.drafts?.[String(activeQuestion.number)] ?? ''}
+            onSaveDraft={(qNum, text) =>
+              saveExamQuestionDraft(exam.id, qNum, text)
+            }
             onSetStage={handleSetStage}
             onRevealNextLayer={handleRevealNextLayer}
             onToggleSegment={handleToggleSegment}

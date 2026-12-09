@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
-import { DATA_MODE, getDatasetStats } from '../../data/index.js';
+import { getDatasetStats } from '../../data/index.js';
+import { useStudyProgress } from '../../hooks/useStudyProgress.js';
 import ProgressRing from '../ui/ProgressRing.jsx';
 import { NAV_GROUPS } from './navItems.js';
 
@@ -67,6 +68,8 @@ function NavIcon({ name }) {
 
 export default function Sidebar({ mobileOpen, onCloseMobile }) {
   const stats = getDatasetStats();
+  const { summary } = useStudyProgress();
+
   const countMap = {
     lessonsCount: stats.lessonsCount,
     vietnameseTopicsCount: stats.vietnameseTopicsCount,
@@ -163,26 +166,32 @@ export default function Sidebar({ mobileOpen, onCloseMobile }) {
       </nav>
 
       <div className="sidebar-footer">
-        <div className="sidebar-status-box">
+        <Link
+          to="/on-cap-toc"
+          className="sidebar-status-box sidebar-status-link"
+          onClick={onCloseMobile}
+          title="Xem chi tiết tiến độ & sao lưu JSON"
+        >
           <ProgressRing
-            value={5}
-            max={5}
+            value={summary.overallPercent}
+            max={100}
             size={42}
             strokeWidth={3.5}
-            tone="vermilion"
-            displayValue="5,0"
-            ariaLabel="Mục tiêu 5,0 trên 5,0 điểm Đọc hiểu"
+            tone={summary.overallPercent >= 60 ? 'jade' : 'vermilion'}
+            displayValue={`${summary.overallPercent}%`}
+            ariaLabel={`Tiến độ ôn tập tổng thể ${summary.overallPercent}%`}
           />
           <div className="sidebar-status-copy">
             <span className="sidebar-status-title">
-              Chế độ dữ liệu: <span className="font-mono">{DATA_MODE}</span>
+              Tiến độ ôn thi ({summary.overallPercent}%)
             </span>
-            <span className="sidebar-status-meta">
-              {stats.lessonsCount} dạng • {stats.vietnameseTopicsCount} chuyên đề •{' '}
-              {stats.examsCount} đề mẫu
+            <span className="sidebar-status-meta font-mono">
+              {summary.masteredLessonsCount}/{summary.totalLessons} dạng •{' '}
+              {summary.knownFlashcardsCount}/{summary.totalFlashcards} thẻ •{' '}
+              {summary.viewedExamsCount}/{summary.totalExams} đề
             </span>
           </div>
-        </div>
+        </Link>
       </div>
     </aside>
   );

@@ -1,16 +1,18 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import ExamSelector from '../components/exams/ExamSelector.jsx';
 import PassagePane from '../components/exams/PassagePane.jsx';
 import RubricAnswerPane from '../components/exams/RubricAnswerPane.jsx';
 import { ScorePill } from '../components/ui/index.js';
 import { exams } from '../data/index.js';
+import { useStudyProgress } from '../hooks/useStudyProgress.js';
 import { EXAM_GROUP_META } from '../utils/vietnameseText.js';
 
 export default function ExamsPage() {
   const { examId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { progress, summary, markExamViewed } = useStudyProgress();
 
   const activeExam = exams.find((item) => item.id === examId) ?? exams[0];
   const rawCauParam = searchParams.get('cau');
@@ -21,6 +23,13 @@ export default function ExamsPage() {
     parsedCau <= (activeExam?.questions.length ?? 5)
       ? parsedCau
       : 1;
+
+  // Đánh dấu tự động "Đã xem" khi người học mở một đề mẫu
+  useEffect(() => {
+    if (activeExam?.id) {
+      markExamViewed(activeExam.id);
+    }
+  }, [activeExam?.id, markExamViewed]);
 
   // Trạng thái dẫn chứng đang soi (gắn với exam.id để tự động xóa khi chuyển đề)
   const [inspection, setInspection] = useState(null);
@@ -122,6 +131,12 @@ export default function ExamsPage() {
               <ScorePill label="Truyện" points="3 đề" tone="jade" size="sm" />
               <ScorePill label="Thơ" points="3 đề" tone="ochre" size="sm" />
               <ScorePill label="NLXH" points="3 đề" tone="vermilion" size="sm" />
+              <ScorePill
+                label="Đã tự chấm"
+                points={`${summary.gradedExamsCount}/${summary.totalExams} đề`}
+                tone={summary.gradedExamsCount > 0 ? 'jade' : 'neutral'}
+                size="sm"
+              />
               {groupMeta && activeExam && (
                 <span className="meta-tag font-mono">
                   Đang mở: {activeExam.id} • Câu {activeQuestionNum}/5
@@ -135,6 +150,7 @@ export default function ExamsPage() {
       <ExamSelector
         exams={exams}
         activeExam={activeExam}
+        examProgressMap={progress.exams}
         onSelectExam={handleSelectExam}
       />
 

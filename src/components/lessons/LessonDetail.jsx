@@ -25,6 +25,8 @@ export default function LessonDetail({
   lesson,
   prevLesson,
   nextLesson,
+  isMastered = false,
+  onToggleMastered,
   onSelectLesson,
   onBackToList,
 }) {
@@ -104,9 +106,23 @@ export default function LessonDetail({
           </div>
         </div>
 
-        <h2 id="lesson-detail-heading" className="lesson-detail-title">
-          Dạng {lesson.number}: {lesson.title}
-        </h2>
+        <div className="lesson-title-mastery-row">
+          <h2 id="lesson-detail-heading" className="lesson-detail-title">
+            Dạng {lesson.number}: {lesson.title}
+          </h2>
+          {onToggleMastered && (
+            <button
+              type="button"
+              className={`btn btn-sm mastery-toggle-btn ${
+                isMastered ? 'btn-active' : 'btn-secondary'
+              }`}
+              aria-pressed={isMastered}
+              onClick={onToggleMastered}
+            >
+              {isMastered ? '✓ Đã nắm vững' : '○ Đánh dấu đã nắm vững'}
+            </button>
+          )}
+        </div>
 
         <div className="lesson-cues-box">
           <h3 className="lesson-section-subtitle">

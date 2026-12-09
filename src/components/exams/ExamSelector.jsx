@@ -22,11 +22,23 @@ function getEmbeddedTopics(exam) {
   return topics;
 }
 
+function formatScoreVN(points) {
+  const fixed = Number.isInteger(points * 10)
+    ? points.toFixed(1)
+    : points.toFixed(2);
+  return `${fixed.replace('.', ',')}đ`;
+}
+
 /**
  * Bộ chọn nhanh 9 đề Đọc hiểu mẫu phân theo 3 nhóm (Truyện / Thơ / NLXH).
- * Hiển thị tiểu thể loại, số chữ (<= 700), chuyên đề Tiếng Việt lồng ghép và trạng thái đề đang chọn.
+ * Hiển thị tiểu thể loại, số chữ (<= 700), chuyên đề Tiếng Việt lồng ghép và trạng thái đã xem / đã tự chấm.
  */
-export default function ExamSelector({ exams, activeExam, onSelectExam }) {
+export default function ExamSelector({
+  exams,
+  activeExam,
+  examProgressMap = {},
+  onSelectExam,
+}) {
   const [groupOverride, setGroupOverride] = useState(null);
 
   const visibleGroup =
@@ -129,6 +141,10 @@ export default function ExamSelector({ exams, activeExam, onSelectExam }) {
           const isActive = exam.id === activeExam?.id;
           const embeddedTopics = getEmbeddedTopics(exam);
           const groupMeta = EXAM_GROUP_META[exam.group];
+          const examProg = examProgressMap[exam.id];
+          const isSelfGraded =
+            examProg?.selfGraded && (examProg.checkedSegmentIds?.length ?? 0) > 0;
+          const isViewed = Boolean(examProg?.viewed);
 
           return (
             <button
@@ -148,6 +164,14 @@ export default function ExamSelector({ exams, activeExam, onSelectExam }) {
                 </div>
                 {isActive ? (
                   <ScorePill label="Đang soi" tone="vermilion" size="sm" />
+                ) : isSelfGraded ? (
+                  <span className="mastery-mini-badge mastery-mini-badge--done font-mono">
+                    ✓ {formatScoreVN(examProg.score)}/5,0đ
+                  </span>
+                ) : isViewed ? (
+                  <span className="mastery-mini-badge mastery-mini-badge--viewed">
+                    Đã xem
+                  </span>
                 ) : (
                   <span className="exam-card-words font-mono">
                     {exam.wordCount} chữ
@@ -162,6 +186,11 @@ export default function ExamSelector({ exams, activeExam, onSelectExam }) {
                 <span className="exam-card-meta-chip font-mono">
                   {exam.format === 'poem' ? 'Thơ' : 'Văn xuôi'} • {exam.wordCount} chữ
                 </span>
+                {isActive && isSelfGraded && (
+                  <span className="mastery-mini-badge mastery-mini-badge--done font-mono">
+                    Tự chấm: {formatScoreVN(examProg.score)}/5,0đ
+                  </span>
+                )}
                 {embeddedTopics.length > 0 ? (
                   embeddedTopics.map((topic) => (
                     <span key={topic.id} className="exam-topic-badge">
