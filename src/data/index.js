@@ -11,12 +11,15 @@
  *   toàn bộ bộ thẻ lật (`flashcards.js`, đã gồm `flashcardsTiengViet`).
  * - Phase 5: thay thế hoàn toàn `seedExams` bằng bộ 3 đề Đọc hiểu mẫu Nhóm 1: TRUYỆN
  *   (`examsTruyen.js`), đồng bộ tự động hai chiều `relatedExamIds` trên `lessons` và `vietnameseTopics`.
- * - Phase 6 (hiện tại): nối thêm bộ 3 đề Đọc hiểu mẫu Nhóm 2: THƠ (`examsTho.js`),
+ * - Phase 6: nối thêm bộ 3 đề Đọc hiểu mẫu Nhóm 2: THƠ (`examsTho.js`),
  *   nâng tổng số đề mẫu lên 6 đề (3 Truyện + 3 Thơ) với đồng bộ tự động hai chiều `relatedExamIds`.
- * - Phase 7: bổ sung 3 đề Nghị luận xã hội (`examsNLXH.js`) để hoàn thiện đủ 9 đề mẫu tới `DATA_MODE = 'full'`.
+ * - Phase 7 (hiện tại): bổ sung bộ 3 đề Đọc hiểu mẫu Nhóm 3: NGHỊ LUẬN XÃ HỘI (`examsNLXH.js`),
+ *   hoàn thiện trọn bộ 9 đề mẫu = 45 câu hỏi = 45,0 điểm (3 Truyện + 3 Thơ + 3 NLXH),
+ *   đồng bộ tự động hai chiều trên đủ 20/20 dạng & 4/4 chuyên đề Tiếng Việt (`DATA_MODE = 'full'`).
  */
 
 import { checklist as checklistData } from './checklist.js';
+import { examsNLXH } from './examsNLXH.js';
 import { examsTho } from './examsTho.js';
 import { examsTruyen } from './examsTruyen.js';
 import { flashcards as authoredFlashcards } from './flashcards.js';
@@ -27,10 +30,10 @@ import { overview as overviewData } from './overview.js';
 import { practiceBank as practiceBankData } from './practiceBank.js';
 import { vietnameseTopics as authoredVietnameseTopics } from './vietnameseTopics.js';
 
-export const DATA_MODE = 'phase-6';
+export const DATA_MODE = 'full';
 
 const allAuthoredLessons = [...lessonsNhanBiet, ...lessonsThongHieu, ...lessonsVanDung];
-const allAuthoredExams = [...examsTruyen, ...examsTho];
+const allAuthoredExams = [...examsTruyen, ...examsTho, ...examsNLXH];
 
 // Đồng bộ tự động 100% đối xứng hai chiều `relatedExamIds` theo `linkedLessonIds`
 // và `hasVietnameseTopic` khai báo trong các đề thi mẫu.
