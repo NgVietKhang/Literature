@@ -2,7 +2,8 @@
  * Bộ thẻ lật (Flashcards) ôn cấp tốc trước giờ thi Đọc hiểu Ngữ văn 12 (TP.HCM).
  *
  * - Phase 2: Khởi tạo trọn bộ thẻ cho Ma trận Sở TP.HCM & 10 Dạng Nhận biết (`flashcardsNhanBiet`).
- * - Phase 3: Sẽ bổ sung thẻ cho 7 Dạng Thông hiểu & 3 Dạng Vận dụng Câu 5.
+ * - Phase 3: Bổ sung trọn bộ thẻ cho 7 Dạng Thông hiểu (`flashcardsThongHieu`) &
+ *   3 Dạng Vận dụng Câu 5 kèm mẫu câu mở đầu – chuyển ý (`flashcardsVanDung`).
  * - Phase 4: Sẽ bổ sung thẻ cho 4 Chuyên đề Tiếng Việt (Phụ lục 6).
  *
  * Nguồn học thuật: `docs/cam-nang-goc-ngu-van-12-tphcm.md`
@@ -137,8 +138,155 @@ export const flashcardsNhanBiet = [
   },
 ];
 
+/** @type {import('../schemas/contentSchemas.js').FlashcardItem[]} */
+export const flashcardsThongHieu = [
+  {
+    id: 'fc-th-11a',
+    category: 'thong-hieu',
+    tag: 'Dạng 11 • BPTT 3 lớp ý',
+    front: 'Công thức 3 lớp ý bất bại khi phân tích tác dụng Biện pháp tu từ (1,0 điểm) gồm những lớp nào?',
+    back: '1) Chỉ ra (0,25đ): Gọi đúng tên BPTT + trích dẫn ngắn nguyên văn trong ngoặc kép "...".\n2) Tác dụng nghệ thuật (0,25đ): Nêu đúng hiệu quả hình thức ứng với nhóm BPTT.\n3) Tác dụng nội dung (0,50đ): Nhấn mạnh nội dung cụ thể của câu/đoạn + thái độ, tình cảm của tác giả đối với đối tượng.',
+    tip: 'Thiếu trích dẫn ở lớp 1 mất ngay 0,25đ; nói chung chung không gắn ngữ liệu ở lớp 3 mất 0,50đ.',
+    linkedId: 'dang-11',
+  },
+  {
+    id: 'fc-th-11b',
+    category: 'thong-hieu',
+    tag: 'Dạng 11 • 5 nhóm BPTT',
+    front: 'Từ khóa "Tác dụng nghệ thuật (0,25đ)" chuẩn xác cho 5 nhóm BPTT thường gặp là gì?',
+    back: '1) Ẩn dụ / Hoán dụ / So sánh / Nhân hóa: Sinh động, gợi hình, gợi cảm, giàu sức biểu đạt, tạo liên tưởng sâu sắc.\n2) Điệp ngữ / Điệp cấu trúc: Tạo nhịp điệu, âm hưởng nhịp nhàng; tăng tính nhấn mạnh và sức thuyết phục.\n3) Liệt kê: Diễn tả đầy đủ, sâu sắc, toàn diện nhiều khía cạnh của đối tượng.\n4) Đối lập / Tương phản: Tạo sự cân đối, làm nổi bật sự khác biệt gay gắt hoặc mâu thuẫn sâu sắc.\n5) Câu hỏi tu từ: Tạo sắc thái băn khoăn, day dứt hoặc khẳng định ngầm, khơi gợi suy ngẫm.',
+    tip: 'Tuyệt đối không viết câu sáo rỗng "làm câu văn hay hơn" cho mọi biện pháp.',
+    linkedId: 'dang-11',
+  },
+  {
+    id: 'fc-th-12',
+    category: 'thong-hieu',
+    tag: 'Dạng 12 • Chi tiết & Kì ảo',
+    front: 'Công thức 3 lớp ý phân tích vai trò / ý nghĩa chi tiết tiêu biểu hoặc yếu tố kì ảo trong Truyện?',
+    back: '1) Nghệ thuật tự sự (0,25đ): Giúp cốt truyện hấp dẫn, lôi cuốn, kịch tính, tạo bước ngoặt (với yếu tố kì ảo: tạo không khí huyền ảo, kì bí đặc trưng).\n2) Nhân vật & hiện thực (0,50đ): Khắc họa rõ nét tính cách, tâm trạng, số phận nhân vật X; phản ánh chân thực bức tranh xã hội / quy luật cuộc sống.\n3) Tư tưởng tác giả (0,25đ): Gửi gắm thái độ (ngợi ca / đồng cảm / phê phán) và ước mơ/thông điệp công lí, nhân văn.',
+    tip: 'Với truyện truyền kì, luôn nối "cái ảo" trở về phản ánh "cái thực" và ước mơ công lí nhân văn.',
+    linkedId: 'dang-12',
+  },
+  {
+    id: 'fc-th-13',
+    category: 'thong-hieu',
+    tag: 'Dạng 13 • 3 trường hợp Điểm nhìn',
+    front: 'Phân biệt tác dụng của 3 trường hợp Ngôi kể / Điểm nhìn / Sự dịch chuyển điểm nhìn?',
+    back: '1) Ngôi thứ nhất / Điểm nhìn bên trong: Mang tính chân thực như lời chứng kiến trực tiếp; đi sâu thế giới nội tâm thầm kín; tạo sự đồng cảm gần gũi.\n2) Ngôi thứ ba / Điểm nhìn toàn tri: Linh hoạt bao quát không gian, thời gian, nhiều nhân vật và sự kiện phức tạp; giữ cái nhìn khách quan, sắc sảo.\n3) Sự dịch chuyển điểm nhìn: Soi chiếu sự việc, nhân vật từ nhiều góc độ đa chiều, tránh phiến diện; làm nổi bật diễn biến tâm lí tinh tế và sự thấu hiểu sâu sắc của nhà văn.',
+    tip: 'Với câu hỏi "sự dịch chuyển điểm nhìn", luôn chỉ rõ dịch chuyển TỪ AI SANG AI trước khi nêu tác dụng.',
+    linkedId: 'dang-13',
+  },
+  {
+    id: 'fc-th-14',
+    category: 'thong-hieu',
+    tag: 'Dạng 14 • Giải thích ý nghĩa',
+    front: 'Công thức 3 bước giải thích ý nghĩa câu văn / dòng thơ / hình ảnh biểu tượng / nhan đề?',
+    back: '1) Nghĩa đen / bề mặt (0,25đ): Giải thích nghĩa gốc của các từ khóa/hình ảnh quan trọng.\n2) Nghĩa bóng / hàm ý / biểu tượng (0,50đ): Suy ra ý nghĩa ẩn dụ, trạng thái tâm hồn hoặc chân lí cuộc sống (thơ tượng trưng/siêu thực: chỉ rõ sự tương giao vật chất – tinh thần/tiềm thức).\n3) Khái quát giá trị (0,25đ): Gói gọn chủ đề chính của văn bản và khơi gợi suy ngẫm sâu sắc.',
+    tip: 'Không nhảy cóc bỏ qua nghĩa đen và không diễn xuôi lặp lại nguyên chữ của câu hỏi.',
+    linkedId: 'dang-14',
+  },
+  {
+    id: 'fc-th-15',
+    category: 'thong-hieu',
+    tag: 'Dạng 15 • Nhận xét nhân vật & tác giả',
+    front: 'Công thức 3 bước nhận xét tính cách, tâm trạng nhân vật hoặc thái độ, tình cảm của tác giả?',
+    back: '1) Khái quát nhận xét (0,50đ): Dùng 2–3 tính từ chuẩn xác, sắc nét (VD: điềm đạm, bao dung, giàu tự trọng / trân trọng, xót thương, lên án gay gắt...).\n2) Chứng minh ngắn bắt buộc (0,25đ): Trích dẫn ngắn hành động, lời nói, hình ảnh trong ngoặc kép "...".\n3) Ý nghĩa (0,25đ): Góp phần làm sáng tỏ tư tưởng chủ đạo của văn bản.',
+    tip: 'Nhận xét suông không có trích dẫn chứng nguyên văn trong ngoặc kép sẽ mất ngay 0,25đ.',
+    linkedId: 'dang-15',
+  },
+  {
+    id: 'fc-th-16',
+    category: 'thong-hieu',
+    tag: 'Dạng 16 • Quan hệ lập luận NLXH',
+    front: 'Công thức 3 bước phân tích mối quan hệ giữa Luận điểm – Lí lẽ – Bằng chứng trong NLXH?',
+    back: '1) Vai trò của lí lẽ (0,25đ): Cắt nghĩa, phân tích rõ bản chất và tầm quan trọng của vấn đề.\n2) Vai trò của bằng chứng (0,25đ): Trích ngắn bằng chứng xác thực → minh họa thực tế, tăng độ tin cậy.\n3) Mối quan hệ & tác dụng chung (0,50đ): Lí lẽ và bằng chứng gắn kết chặt chẽ, bổ trợ lẫn nhau nhằm làm sáng tỏ luận điểm [nêu rõ luận điểm], giúp bài viết sắc bén, logic, giàu sức thuyết phục.',
+    tip: 'Bắt buộc gọi tên cụ thể luận điểm được làm sáng tỏ để ăn trọn 0,50đ lớp tổng hợp.',
+    linkedId: 'dang-16',
+  },
+  {
+    id: 'fc-th-17a',
+    category: 'thong-hieu',
+    tag: 'Dạng 17 • Chủ đề & Thông điệp',
+    front: 'Phân biệt Chủ đề và Tư tưởng / Thông điệp chính để không mất nửa điểm ở Dạng 17?',
+    back: '• Chủ đề (0,50đ): Vấn đề đời sống trung tâm mà văn bản tập trung phản ánh / ngợi ca / bàn luận.\n• Tư tưởng / Thông điệp (0,50đ): Thái độ, bài học sâu sắc tác giả gửi gắm ("con người cần [thông điệp 1], đồng thời biết [thông điệp 2]").',
+    tip: 'Luôn tách riêng 2 gạch đầu dòng: Chủ đề (nói về cái gì?) và Thông điệp (nhắn nhủ bài học gì?).',
+    linkedId: 'dang-17',
+  },
+  {
+    id: 'fc-th-17b',
+    category: 'thong-hieu',
+    tag: 'Dạng 17 • Cấu tứ thơ',
+    front: '4 mô hình Cấu tứ / Mạch cảm xúc thơ phổ biến và công thức nhận xét đạt trọn 1,0đ?',
+    back: '• 4 mô hình cấu tứ thường gặp: (1) Từ ngoại cảnh đến nội tâm; (2) Từ quá khứ đến hiện tại/tương lai; (3) Đối lập giữa A và B; (4) Xoay quanh hình ảnh / biểu tượng trung tâm X.\n• Công thức 2 bước: (1) Chỉ rõ mạch tổ chức cảm xúc từ mở đầu đến kết bài (0,50đ) → (2) Tác dụng: Tạo sự liền mạch, độc đáo, làm nổi bật tư tưởng chủ đạo (0,50đ).',
+    tip: 'Không nhầm "cấu tứ" với "thể thơ" hay phân tích lẻ tẻ từng biện pháp tu từ.',
+    linkedId: 'dang-17',
+  },
+];
+
+/** @type {import('../schemas/contentSchemas.js').FlashcardItem[]} */
+export const flashcardsVanDung = [
+  {
+    id: 'fc-vd-18a',
+    category: 'van-dung',
+    tag: 'Dạng 18 • Khung 4 bước (2,0đ)',
+    front: 'Khung 4 bước ăn trọn 2,0/2,0 điểm cho Câu 5 dạng Bày tỏ quan điểm (Đồng tình / Không đồng tình / Đồng tình một phần)?',
+    back: '1) Khẳng định rõ lập trường (0,25đ): Chốt ngay câu đầu (đồng tình / không đồng tình / đồng tình một phần).\n2) Lí giải chiều chính (0,75đ): Đưa ít nhất 2 lí lẽ độc lập ("Thứ nhất,... Thứ hai,...") về nhận thức & thực tiễn.\n3) Mở rộng / Phản đề nhẹ (0,50đ): "Tuy nhiên,..." chỉ rõ ngoại lệ hoặc cách áp dụng linh hoạt, tránh cực đoan.\n4) Liên hệ bản thân / thực tế (0,50đ): Chốt 1 hành động cụ thể của bản thân hoặc người trẻ (có thể lồng ví dụ ngắn).',
+    tip: 'Viết đủ dung lượng chuẩn 10–12 dòng (dành 12–15 phút); bài sơ sài 3–4 dòng chỉ đạt 0,5–0,75đ.',
+    linkedId: 'dang-18',
+  },
+  {
+    id: 'fc-vd-18b',
+    category: 'van-dung',
+    tag: 'Dạng 18 • Mẹo Đồng tình một phần',
+    front: 'Khi nào nên chọn "Đồng tình một phần" ở Câu 5 Dạng 18 và triển khai ra sao để ghi điểm tư duy phản biện?',
+    back: '• Dấu hiệu nhận diện: Nhận định chứa từ khóa tuyệt đối ("chỉ cần", "luôn luôn", "hoàn toàn", "duy nhất", "mọi... đều...") hoặc vấn đề có hai mặt lợi – hại.\n• Cách triển khai: Bước 2 phân tích phần hợp lí, giá trị tích cực (0,75đ) → Bước 3 xoáy thẳng vào mặt hạn chế/ngoại lệ của từ khóa tuyệt đối (0,50đ).',
+    tip: 'Chọn "đồng tình một phần" đúng chỗ giúp bài viết sắc sảo, cân bằng và vượt trội hơn hẳn cách viết xuôi chiều.',
+    linkedId: 'dang-18',
+  },
+  {
+    id: 'fc-vd-19',
+    category: 'van-dung',
+    tag: 'Dạng 19 • Thông điệp 4 bước (2,0đ)',
+    front: 'Khung 4 bước ăn trọn 2,0/2,0 điểm cho Câu 5 dạng Rút ra thông điệp / bài học ý nghĩa nhất?',
+    back: '1) Chọn DUY NHẤT 1 thông điệp sắc nét (0,25đ): Viết thành câu khẳng định/khuyên nhủ rõ ràng, tránh liệt kê 3–4 bài học.\n2) Lí giải 2 chiều thuận – nghịch (1,00đ): Chiều thuận (nếu thực hiện → được gì?) + Chiều nghịch (nếu thiếu → hậu quả gì?).\n3) Gắn bối cảnh hiện đại (0,25đ): Đặt vào đời sống người trẻ (áp lực đồng trang lứa, MXH, thời đại AI biến động).\n4) Nêu 2 hành động cụ thể (0,50đ): 1 việc trong học tập + 1 việc trong đời sống hằng ngày.',
+    tip: 'Cặp lí giải Thuận – Nghịch chiếm trọn 1,00đ (nửa số điểm Câu 5) — tuyệt đối không bỏ sót chiều nghịch!',
+    linkedId: 'dang-19',
+  },
+  {
+    id: 'fc-vd-20',
+    category: 'van-dung',
+    tag: 'Dạng 20 • Tác động & So sánh (2,0đ)',
+    front: 'Khung 3 bước ăn trọn 2,0/2,0 điểm cho Câu 5 dạng Tác động văn bản / So sánh trải nghiệm hoặc tác phẩm khác?',
+    back: '1) Điểm kết nối / tương đồng (0,75đ): Nêu chi tiết/hình ảnh/tư tưởng trong văn bản gợi nhớ trải nghiệm thực tế hoặc tác phẩm khác (chỉ rõ điểm giống).\n2) Nét riêng / điểm khác biệt (0,50đ): Phân tích sắc thái độc đáo về bối cảnh, nghệ thuật hoặc tư tưởng của văn bản đọc hiểu.\n3) Đánh giá tác động 3 tầng (0,75đ): Thay đổi Nhận thức → Bồi đắp Cảm xúc → Điều chỉnh Hành động / thái độ sống.',
+    tip: 'Không kể lể quá dài về trải nghiệm mà quên Bước 2 (nét riêng của văn bản đọc hiểu — 0,50đ).',
+    linkedId: 'dang-20',
+  },
+  {
+    id: 'fc-vd-cau-noi-1',
+    category: 'van-dung',
+    tag: 'Câu 5 • Mẫu câu mở đầu',
+    front: 'Bộ mẫu câu mở đầu sắc gọn cho 3 dạng Câu 5 (Dạng 18, Dạng 19, Dạng 20) để chốt ngay 0,25đ dòng đầu tiên?',
+    back: '• Dạng 18: "Em đồng tình một phần (hoặc hoàn toàn đồng tình) với quan điểm [nhắc lại nhận định]."\n• Dạng 19: "Từ những suy ngẫm trong văn bản, thông điệp có ý nghĩa nhất đối với em là: [1 câu thông điệp sắc nét]."\n• Dạng 20: "Chi tiết/tư tưởng [trích ngắn] trong văn bản gợi cho em sự đồng điệu sâu sắc với [trải nghiệm / tác phẩm X]."',
+    tip: 'Đi thẳng vào yêu cầu đề ngay câu 1, tuyệt đối không mở bài rườm rà kiểu "Từ xưa đến nay trong cuộc sống...".',
+    linkedId: 'dang-18',
+  },
+  {
+    id: 'fc-vd-cau-noi-2',
+    category: 'van-dung',
+    tag: 'Câu 5 • Mẫu câu chuyển ý ăn điểm',
+    front: 'Kho cụm từ chuyển ý học thuật giúp bài viết Câu 5 mạch lạc, đủ phản đề, chiều nghịch và liên hệ hành động?',
+    back: '• Triển khai 2 lí lẽ: "Thứ nhất, không thể phủ nhận rằng... Thứ hai, trên phương diện thực tiễn..."\n• Lật chiều nghịch (D19): "Ngược lại, nếu đánh mất điểm tựa ấy, con người rất dễ..."\n• Phản đề nhẹ (D18): "Tuy nhiên, nhìn ở góc độ đa chiều hơn, cần vận dụng linh hoạt để tránh cực đoan như..."\n• Gắn thời đại & hành động: "Trong bối cảnh người trẻ hôm nay giữa vòng xoáy mạng xã hội và kỷ nguyên AI... Bản thân em sẽ bắt đầu từ hai hành động thiết thực:..."',
+    tip: 'Dùng từ nối mạch lạc giúp giám khảo định vị chính xác từng bước ba-rem (0,25đ – 0,50đ – 0,75đ) chỉ trong 10 giây quét bài.',
+    linkedId: 'dang-19',
+  },
+];
+
 /**
  * Danh sách thẻ lật xuất mặc định của module `flashcards.js`.
- * Phase 3 & Phase 4 sẽ mở rộng mảng này bằng dữ liệu Thông hiểu, Vận dụng và Tiếng Việt.
+ * Phase 4 sẽ bổ sung thêm `flashcardsTiengViet` cho 4 Chuyên đề Tiếng Việt (Phụ lục 6).
  */
-export const flashcards = [...flashcardsNhanBiet];
+export const flashcards = [
+  ...flashcardsNhanBiet,
+  ...flashcardsThongHieu,
+  ...flashcardsVanDung,
+];
