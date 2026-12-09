@@ -1,78 +1,100 @@
 /* ==========================================================================
-   Paper & Ink Design System — Design Tokens
-   Phong cách Warm Editorial: Giấy kem dịu mắt & Mực than sắc nét
+   Warm Editorial 2.0 — Design Tokens
+   3 Chế độ giấy đọc: Giấy kem (mặc định) • Giấy trắng • Đọc đêm (giấy than ấm)
+   100% Vanilla CSS • Tuyệt đối không dùng sắc tím / neon
    ========================================================================== */
 
-:root {
-  /* 1. Bảng màu HSL chuẩn — Light Mode (Giấy kem đọc sách dịu mắt) */
-  --bg-canvas: hsl(40, 38%, 96%);            /* #FAF6EE */
-  --bg-surface: hsl(42, 60%, 99%);           /* #FFFDF8 */
-  --bg-subtle: hsl(38, 28%, 91%);            /* #EFE9DD */
-  --bg-paper-tint: hsl(40, 44%, 98%);        /* Giấy trang sách in */
-  --bg-elevated: hsl(42, 65%, 99.5%);        /* Modal / popover */
-  --bg-topbar: hsla(40, 38%, 96%, 0.88);
-  --bg-backdrop: hsla(30, 18%, 10%, 0.42);
+:root,
+[data-theme='cream'] {
+  /* 1. Bảng màu HSL — Giấy kem sách học thuật (mặc định dịu mắt) */
+  --bg-canvas: hsl(40, 38%, 94.5%);          /* #F7F3EA */
+  --bg-surface: hsl(42, 55%, 98.5%);         /* #FDFBF6 */
+  --bg-subtle: hsl(38, 25%, 89.5%);          /* #EAE4D8 */
+  --bg-paper-tint: hsl(40, 42%, 96.8%);      /* #FAF7F0 */
+  --bg-elevated: hsl(42, 60%, 99.2%);        /* #FFFEFA */
+  --bg-topbar: hsla(40, 38%, 94.5%, 0.88);
+  --bg-bottom-nav: hsla(42, 55%, 98.5%, 0.94);
+  --bg-backdrop: hsla(30, 18%, 10%, 0.40);
 
   --ink-primary: hsl(30, 12%, 13%);          /* #25211D */
-  --ink-secondary: hsl(30, 8%, 36%);         /* #635D56 */
-  --ink-muted: hsl(30, 7%, 52%);             /* #8D857C */
+  --ink-secondary: hsl(30, 8%, 35%);         /* #605A53 */
+  --ink-muted: hsl(30, 7%, 49%);             /* #857D74 */
   --ink-on-accent: hsl(42, 60%, 99%);
 
-  --border-hairline: hsla(30, 16%, 20%, 0.12);
-  --border-strong: hsla(30, 16%, 20%, 0.24);
-  --border-paper: hsla(32, 22%, 25%, 0.15);
+  /* Viền mảnh tinh tế, phẳng thoáng */
+  --border-hairline: hsla(30, 16%, 20%, 0.10);
+  --border-strong: hsla(30, 16%, 20%, 0.20);
+  --border-paper: hsla(32, 20%, 24%, 0.13);
 
-  /* Accent Học thuật & Chấm bài (tuyệt đối không dùng tím / neon) */
-  --accent-vermilion: hsl(6, 62%, 44%);          /* Đỏ son mực chấm bài */
-  --accent-vermilion-soft: hsla(6, 62%, 44%, 0.10);
-  --accent-vermilion-ink: hsl(6, 65%, 36%);      /* Đậm hơn cho chữ nhỏ đạt WCAG AA */
+  /* Accent Học thuật & Chấm bài (độ bão hòa tiết chế, chuẩn WCAG AA/AAA) */
+  --accent-vermilion: hsl(6, 58%, 45%);          /* Đỏ son mực chấm bài */
+  --accent-vermilion-soft: hsla(6, 58%, 45%, 0.085);
+  --accent-vermilion-ink: hsl(6, 62%, 36%);
 
-  --accent-jade: hsl(176, 48%, 25%);             /* Xanh ngọc bích học thuật */
-  --accent-jade-soft: hsla(176, 48%, 25%, 0.10);
-  --accent-jade-ink: hsl(176, 52%, 22%);
+  --accent-jade: hsl(176, 46%, 27%);             /* Xanh ngọc bích học thuật */
+  --accent-jade-soft: hsla(176, 46%, 27%, 0.085);
+  --accent-jade-ink: hsl(176, 50%, 22%);
 
-  --accent-ochre: hsl(36, 76%, 38%);             /* Vàng đất phân cấp Thông hiểu / Vận dụng */
-  --accent-ochre-soft: hsla(36, 76%, 38%, 0.11);
-  --accent-ochre-ink: hsl(34, 80%, 29%);
+  --accent-ochre: hsl(36, 72%, 39%);             /* Vàng đất phân cấp Thông hiểu */
+  --accent-ochre-soft: hsla(36, 72%, 39%, 0.095);
+  --accent-ochre-ink: hsl(34, 78%, 29%);
 
-  --highlight-marker: hsla(46, 92%, 68%, 0.45);  /* Bút nhớ vàng highlight từ khóa */
-  --highlight-anchor: hsla(176, 56%, 50%, 0.22); /* Tô sáng câu dẫn chứng ngữ liệu */
-  --highlight-anchor-border: hsla(176, 48%, 25%, 0.55);
+  /* Semantic borders & surface tints (thay thế mọi hsla hardcode) */
+  --border-jade: hsla(176, 46%, 30%, 0.24);
+  --border-ochre: hsla(36, 72%, 40%, 0.26);
+  --border-vermilion: hsla(6, 58%, 46%, 0.25);
+  --surface-tint-jade: hsla(176, 46%, 30%, 0.055);
+  --surface-tint-ochre: hsla(36, 72%, 42%, 0.06);
+  --surface-tint-vermilion: hsla(6, 58%, 46%, 0.055);
 
-  /* Đổ bóng tinh tế kiểu sách giấy */
-  --shadow-xs: 0 1px 2px hsla(30, 20%, 15%, 0.05);
-  --shadow-sm: 0 2px 6px hsla(30, 20%, 15%, 0.06), 0 1px 2px hsla(30, 20%, 15%, 0.04);
+  /* Highlight bút nhớ & dẫn chứng ngữ liệu */
+  --highlight-marker: hsla(46, 90%, 66%, 0.42);
+  --highlight-anchor: hsla(176, 52%, 48%, 0.20);
+  --highlight-anchor-border: hsla(176, 46%, 27%, 0.50);
+
+  /* Đổ bóng siêu nhẹ — phẳng tinh tế, tối đa 1 tầng nâng */
+  --shadow-xs: 0 1px 2px hsla(30, 18%, 14%, 0.04);
+  --shadow-sm:
+    0 2px 6px hsla(30, 18%, 14%, 0.05),
+    0 1px 2px hsla(30, 18%, 14%, 0.03);
   --shadow-paper:
-    0 1px 2px hsla(30, 24%, 18%, 0.05),
-    0 8px 24px -10px hsla(30, 24%, 18%, 0.10);
+    0 1px 2px hsla(30, 20%, 16%, 0.04),
+    0 6px 20px -10px hsla(30, 20%, 16%, 0.08);
+  --shadow-popover:
+    0 4px 12px hsla(30, 20%, 12%, 0.08),
+    0 16px 36px -12px hsla(30, 20%, 12%, 0.16);
   --shadow-modal:
-    0 4px 12px hsla(30, 24%, 12%, 0.12),
-    0 24px 48px -12px hsla(30, 24%, 12%, 0.22);
+    0 4px 14px hsla(30, 20%, 10%, 0.10),
+    0 24px 48px -12px hsla(30, 20%, 10%, 0.20);
 
   /* 2. Typography — Google Fonts tối ưu thanh dấu tiếng Việt */
   --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --text-xs: 0.75rem;      /* 12px */
-  --text-sm: 0.875rem;     /* 14px */
-  --text-base: 0.96875rem; /* 15.5px */
-  --text-md: 1.0625rem;    /* 17px — ngữ liệu văn học mặc định */
-  --text-lg: 1.25rem;      /* 20px */
-  --text-xl: 1.5rem;       /* 24px */
-  --text-2xl: 1.875rem;    /* 30px */
-  --text-3xl: clamp(1.75rem, 2.6vw, 2.35rem);
+  /* Hệ biến đọc động (điều khiển bởi data-font-scale & data-line-density) */
+  --reading-scale: 1;
+  --reading-leading: 1.82;
+
+  --text-xs: 0.75rem;                                    /* 12px — UI chrome */
+  --text-sm: 0.875rem;                                   /* 14px — UI chrome & phụ đề */
+  --text-base: calc(0.96875rem * var(--reading-scale));  /* ~15.5px — văn bản chính */
+  --text-md: calc(1.0625rem * var(--reading-scale));     /* ~17px — ngữ liệu văn học */
+  --text-lg: 1.2rem;                                     /* 19.2px */
+  --text-xl: 1.45rem;                                    /* 23.2px */
+  --text-2xl: 1.8rem;                                    /* 28.8px */
+  --text-3xl: clamp(1.7rem, 2.5vw, 2.25rem);
 
   --leading-tight: 1.24;
-  --leading-snug: 1.42;
-  --leading-normal: 1.66;
-  --leading-reading: 1.82;
+  --leading-snug: 1.44;
+  --leading-normal: calc(var(--reading-leading) - 0.14);
+  --leading-reading: var(--reading-leading);
 
   --tracking-tight: -0.02em;
   --tracking-normal: 0;
-  --tracking-caps: 0.08em;
+  --tracking-caps: 0.07em;
 
-  --measure-reading: 65ch;
+  --measure-reading: 68ch;
 
   /* 3. Spacing & Radii */
   --space-1: 0.25rem;  /* 4px */
@@ -86,70 +108,169 @@
   --space-12: 3rem;    /* 48px */
 
   --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 15px;
   --radius-pill: 999px;
 
   /* 4. Kích thước bố cục & Z-index */
-  --sidebar-width: 272px;
-  --topbar-height: 60px;
+  --sidebar-width: 248px;
+  --topbar-height: 54px;
+  --bottom-nav-height: 62px;
   --content-max: 1120px;
 
   --z-base: 1;
   --z-sticky: 20;
   --z-topbar: 30;
-  --z-drawer-backdrop: 40;
+  --z-bottom-nav: 35;
+  --z-popover: 42;
+  --z-drawer-backdrop: 48;
   --z-sidebar: 50;
+  --z-drawer: 60;
   --z-modal: 70;
 
   /* 5. Chuyển động tinh tế */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 140ms;
   --dur-base: 220ms;
-  --dur-slow: 320ms;
+  --dur-slow: 300ms;
 }
 
+/* --- Cỡ chữ đọc toàn cục --- */
+[data-font-scale='sm'] {
+  --reading-scale: 0.92;
+}
+
+[data-font-scale='md'] {
+  --reading-scale: 1;
+}
+
+[data-font-scale='lg'] {
+  --reading-scale: 1.12;
+}
+
+/* --- Mật độ giãn dòng toàn cục --- */
+[data-line-density='compact'] {
+  --reading-leading: 1.64;
+}
+
+[data-line-density='airy'] {
+  --reading-leading: 1.82;
+}
+
+/* ==========================================================================
+   Theme 2: Giấy trắng sáng sạch (White Paper)
+   ========================================================================== */
+[data-theme='white'] {
+  --bg-canvas: hsl(0, 0%, 98%);              /* #FAFAFA */
+  --bg-surface: hsl(0, 0%, 100%);            /* #FFFFFF */
+  --bg-subtle: hsl(30, 8%, 94%);             /* #F1F0EE */
+  --bg-paper-tint: hsl(30, 12%, 98.5%);      /* #FCFBFB */
+  --bg-elevated: hsl(0, 0%, 100%);
+  --bg-topbar: hsla(0, 0%, 98%, 0.90);
+  --bg-bottom-nav: hsla(0, 0%, 100%, 0.95);
+  --bg-backdrop: hsla(24, 14%, 10%, 0.36);
+
+  --ink-primary: hsl(24, 10%, 12%);          /* #221F1D */
+  --ink-secondary: hsl(24, 6%, 36%);         /* #625C58 */
+  --ink-muted: hsl(24, 5%, 52%);             /* #8A8480 */
+  --ink-on-accent: hsl(0, 0%, 100%);
+
+  --border-hairline: hsla(24, 10%, 15%, 0.09);
+  --border-strong: hsla(24, 10%, 15%, 0.19);
+  --border-paper: hsla(24, 10%, 15%, 0.12);
+
+  --accent-vermilion: hsl(6, 62%, 46%);
+  --accent-vermilion-soft: hsla(6, 62%, 46%, 0.08);
+  --accent-vermilion-ink: hsl(6, 66%, 38%);
+
+  --accent-jade: hsl(175, 50%, 26%);
+  --accent-jade-soft: hsla(175, 50%, 26%, 0.08);
+  --accent-jade-ink: hsl(175, 54%, 21%);
+
+  --accent-ochre: hsl(35, 76%, 39%);
+  --accent-ochre-soft: hsla(35, 76%, 39%, 0.09);
+  --accent-ochre-ink: hsl(33, 80%, 29%);
+
+  --border-jade: hsla(175, 50%, 28%, 0.24);
+  --border-ochre: hsla(35, 76%, 40%, 0.25);
+  --border-vermilion: hsla(6, 62%, 46%, 0.24);
+  --surface-tint-jade: hsla(175, 50%, 28%, 0.05);
+  --surface-tint-ochre: hsla(35, 76%, 40%, 0.055);
+  --surface-tint-vermilion: hsla(6, 62%, 46%, 0.05);
+
+  --highlight-marker: hsla(47, 94%, 64%, 0.44);
+  --highlight-anchor: hsla(175, 54%, 46%, 0.18);
+  --highlight-anchor-border: hsla(175, 50%, 26%, 0.50);
+
+  --shadow-xs: 0 1px 2px hsla(24, 12%, 12%, 0.04);
+  --shadow-sm:
+    0 2px 6px hsla(24, 12%, 12%, 0.05),
+    0 1px 2px hsla(24, 12%, 12%, 0.03);
+  --shadow-paper:
+    0 1px 2px hsla(24, 12%, 12%, 0.04),
+    0 6px 20px -10px hsla(24, 12%, 12%, 0.07);
+  --shadow-popover:
+    0 4px 12px hsla(24, 12%, 10%, 0.07),
+    0 16px 36px -12px hsla(24, 12%, 10%, 0.14);
+  --shadow-modal:
+    0 4px 14px hsla(24, 12%, 10%, 0.10),
+    0 24px 48px -12px hsla(24, 12%, 10%, 0.18);
+}
+
+/* ==========================================================================
+   Theme 3: Đọc đêm — Giấy than ấm (TUYỆT ĐỐI KHÔNG TÍM / KHÔNG NEON)
+   ========================================================================== */
 [data-theme='dark'] {
-  /* Dark Mode — Giấy than ấm đọc đêm (tuyệt đối không dùng sắc tím) */
-  --bg-canvas: hsl(30, 10%, 10%);            /* #1C1A17 */
-  --bg-surface: hsl(30, 9%, 14%);            /* #262320 */
-  --bg-subtle: hsl(30, 8%, 18%);             /* #312E2A */
-  --bg-paper-tint: hsl(30, 10%, 13%);
-  --bg-elevated: hsl(30, 9%, 16%);
-  --bg-topbar: hsla(30, 10%, 10%, 0.88);
-  --bg-backdrop: hsla(30, 14%, 4%, 0.68);
+  --bg-canvas: hsl(30, 8%, 10%);             /* #1B1917 */
+  --bg-surface: hsl(30, 8%, 13.5%);          /* #24221F */
+  --bg-subtle: hsl(30, 7%, 18%);             /* #302D2A */
+  --bg-paper-tint: hsl(30, 8%, 12.2%);
+  --bg-elevated: hsl(30, 8%, 15.5%);
+  --bg-topbar: hsla(30, 8%, 10%, 0.90);
+  --bg-bottom-nav: hsla(30, 8%, 12.5%, 0.95);
+  --bg-backdrop: hsla(30, 12%, 4%, 0.68);
 
-  --ink-primary: hsl(38, 24%, 90%);          /* #ECE6DB */
-  --ink-secondary: hsl(35, 12%, 70%);        /* #BBB4A9 */
-  --ink-muted: hsl(35, 8%, 54%);             /* #928B81 */
-  --ink-on-accent: hsl(30, 12%, 10%);
+  --ink-primary: hsl(38, 22%, 90%);          /* #EAE5DC */
+  --ink-secondary: hsl(35, 11%, 70%);        /* #B9B3A9 */
+  --ink-muted: hsl(34, 8%, 55%);             /* #938C82 */
+  --ink-on-accent: hsl(30, 10%, 10%);
 
-  --border-hairline: hsla(38, 24%, 90%, 0.10);
-  --border-strong: hsla(38, 24%, 90%, 0.22);
-  --border-paper: hsla(38, 22%, 85%, 0.13);
+  --border-hairline: hsla(38, 22%, 90%, 0.09);
+  --border-strong: hsla(38, 22%, 90%, 0.20);
+  --border-paper: hsla(38, 20%, 86%, 0.12);
 
-  --accent-vermilion: hsl(8, 66%, 62%);
-  --accent-vermilion-soft: hsla(8, 66%, 62%, 0.14);
-  --accent-vermilion-ink: hsl(8, 74%, 72%);
+  --accent-vermilion: hsl(8, 64%, 62%);
+  --accent-vermilion-soft: hsla(8, 64%, 62%, 0.14);
+  --accent-vermilion-ink: hsl(8, 72%, 72%);
 
-  --accent-jade: hsl(174, 38%, 54%);
-  --accent-jade-soft: hsla(174, 38%, 54%, 0.15);
+  --accent-jade: hsl(174, 38%, 52%);
+  --accent-jade-soft: hsla(174, 38%, 52%, 0.14);
   --accent-jade-ink: hsl(174, 46%, 66%);
 
-  --accent-ochre: hsl(38, 72%, 58%);
-  --accent-ochre-soft: hsla(38, 72%, 58%, 0.15);
+  --accent-ochre: hsl(38, 70%, 57%);
+  --accent-ochre-soft: hsla(38, 70%, 57%, 0.14);
   --accent-ochre-ink: hsl(38, 78%, 70%);
 
-  --highlight-marker: hsla(44, 80%, 52%, 0.28);
-  --highlight-anchor: hsla(174, 48%, 50%, 0.24);
+  --border-jade: hsla(174, 42%, 56%, 0.30);
+  --border-ochre: hsla(38, 70%, 58%, 0.30);
+  --border-vermilion: hsla(8, 64%, 62%, 0.30);
+  --surface-tint-jade: hsla(174, 42%, 52%, 0.09);
+  --surface-tint-ochre: hsla(38, 70%, 56%, 0.09);
+  --surface-tint-vermilion: hsla(8, 64%, 62%, 0.09);
+
+  --highlight-marker: hsla(44, 78%, 50%, 0.28);
+  --highlight-anchor: hsla(174, 46%, 48%, 0.24);
   --highlight-anchor-border: hsla(174, 46%, 60%, 0.55);
 
-  --shadow-xs: 0 1px 2px hsla(0, 0%, 0%, 0.26);
-  --shadow-sm: 0 2px 8px hsla(0, 0%, 0%, 0.30);
+  --shadow-xs: 0 1px 2px hsla(0, 0%, 0%, 0.24);
+  --shadow-sm: 0 2px 8px hsla(0, 0%, 0%, 0.28);
   --shadow-paper:
-    0 1px 3px hsla(0, 0%, 0%, 0.32),
-    0 12px 28px -10px hsla(0, 0%, 0%, 0.48);
+    0 1px 3px hsla(0, 0%, 0%, 0.30),
+    0 10px 26px -10px hsla(0, 0%, 0%, 0.44);
+  --shadow-popover:
+    0 6px 16px hsla(0, 0%, 0%, 0.38),
+    0 20px 42px -12px hsla(0, 0%, 0%, 0.56);
   --shadow-modal:
     0 6px 18px hsla(0, 0%, 0%, 0.42),
     0 28px 56px -12px hsla(0, 0%, 0%, 0.65);

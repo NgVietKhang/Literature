@@ -1,7 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { getDatasetStats } from '../../data/index.js';
 import { useStudyProgress } from '../../hooks/useStudyProgress.js';
-import ProgressRing from '../ui/ProgressRing.jsx';
 import { NAV_GROUPS } from './navItems.js';
 
 function NavIcon({ name }) {
@@ -79,6 +78,8 @@ export default function Sidebar({ mobileOpen, onCloseMobile }) {
     flashcardsCount: stats.flashcardsCount,
   };
 
+  const progressTone = summary.overallPercent >= 60 ? 'jade' : 'vermilion';
+
   return (
     <aside
       id="primary-sidebar"
@@ -89,7 +90,7 @@ export default function Sidebar({ mobileOpen, onCloseMobile }) {
       <div className="sidebar-header">
         <Link to="/" className="sidebar-brand" onClick={onCloseMobile}>
           <span className="sidebar-seal" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+            <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
               <circle cx="48" cy="16" r="6" fill="var(--accent-vermilion)" />
               <path
                 d="M20 46L15 50L19 44L34 19L45 30L20 46Z"
@@ -106,7 +107,7 @@ export default function Sidebar({ mobileOpen, onCloseMobile }) {
           </span>
           <span className="sidebar-brand-text">
             <span className="sidebar-brand-title">Đọc hiểu Văn 12</span>
-            <span className="sidebar-brand-sub">SỞ GD&amp;ĐT TP.HCM • 5,0Đ</span>
+            <span className="sidebar-brand-sub">Sở GD&amp;ĐT TP.HCM · 5,0đ</span>
           </span>
         </Link>
 
@@ -124,6 +125,7 @@ export default function Sidebar({ mobileOpen, onCloseMobile }) {
             stroke="currentColor"
             strokeWidth="1.8"
             strokeLinecap="round"
+            aria-hidden="true"
           >
             <path d="M5 5l10 10M15 5L5 15" />
           </svg>
@@ -168,29 +170,37 @@ export default function Sidebar({ mobileOpen, onCloseMobile }) {
       <div className="sidebar-footer">
         <Link
           to="/on-cap-toc"
-          className="sidebar-status-box sidebar-status-link"
+          className="sidebar-progress-card"
           onClick={onCloseMobile}
-          title="Xem chi tiết tiến độ & sao lưu JSON"
+          title="Xem chi tiết tiến độ ôn tập & sao lưu"
         >
-          <ProgressRing
-            value={summary.overallPercent}
-            max={100}
-            size={42}
-            strokeWidth={3.5}
-            tone={summary.overallPercent >= 60 ? 'jade' : 'vermilion'}
-            displayValue={`${summary.overallPercent}%`}
-            ariaLabel={`Tiến độ ôn tập tổng thể ${summary.overallPercent}%`}
-          />
-          <div className="sidebar-status-copy">
-            <span className="sidebar-status-title">
-              Tiến độ ôn thi ({summary.overallPercent}%)
-            </span>
-            <span className="sidebar-status-meta font-mono">
-              {summary.masteredLessonsCount}/{summary.totalLessons} dạng •{' '}
-              {summary.knownFlashcardsCount}/{summary.totalFlashcards} thẻ •{' '}
-              {summary.viewedExamsCount}/{summary.totalExams} đề
+          <div className="sidebar-progress-head">
+            <span className="sidebar-progress-title">Tiến độ ôn thi</span>
+            <span className="sidebar-progress-percent">
+              {summary.overallPercent}%
             </span>
           </div>
+
+          <div
+            className="sidebar-progress-track"
+            role="progressbar"
+            aria-valuenow={summary.overallPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={`Tiến độ ôn tập tổng thể ${summary.overallPercent}%`}
+          >
+            <div
+              className="sidebar-progress-fill"
+              data-tone={progressTone}
+              style={{ width: `${Math.min(100, Math.max(0, summary.overallPercent))}%` }}
+            />
+          </div>
+
+          <span className="sidebar-progress-meta font-mono">
+            {summary.masteredLessonsCount}/{summary.totalLessons} dạng ·{' '}
+            {summary.viewedExamsCount}/{summary.totalExams} đề ·{' '}
+            {summary.knownFlashcardsCount}/{summary.totalFlashcards} thẻ
+          </span>
         </Link>
       </div>
     </aside>

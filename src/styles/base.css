@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Paper & Ink Design System — Base, Typography & Subtle Paper Texture
+   Warm Editorial 2.0 — Base, Typography & Subtle Paper Texture
    ========================================================================== */
 
 *,
@@ -24,10 +24,10 @@ body {
   line-height: var(--leading-normal);
   color: var(--ink-primary);
   background-color: var(--bg-canvas);
-  /* Kết cấu giấy mịn tinh tế, không dùng họa tiết lưới hay hạt sáng */
+  /* Kết cấu giấy mịn dịu mắt cho Giấy kem (không dùng họa tiết lưới) */
   background-image:
-    radial-gradient(ellipse 120% 80% at 50% 0%, hsla(42, 60%, 99%, 0.45), transparent 65%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
+    radial-gradient(ellipse 120% 75% at 50% 0%, hsla(42, 60%, 99%, 0.42), transparent 64%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -37,10 +37,17 @@ body {
     color var(--dur-base) var(--ease-editorial);
 }
 
+/* Giấy trắng sáng sạch hiện đại */
+[data-theme='white'] body {
+  background-image:
+    radial-gradient(ellipse 110% 60% at 50% 0%, hsla(0, 0%, 100%, 0.7), transparent 60%);
+}
+
+/* Đọc đêm — Giấy than ấm dịu mắt */
 [data-theme='dark'] body {
   background-image:
-    radial-gradient(ellipse 110% 70% at 50% 0%, hsla(34, 18%, 22%, 0.25), transparent 65%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+    radial-gradient(ellipse 110% 68% at 50% 0%, hsla(34, 16%, 20%, 0.24), transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
 }
 
 /* Chọn văn bản theo màu bút nhớ ấm */
@@ -127,7 +134,7 @@ button {
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.52;
+  opacity: 0.5;
 }
 
 img,
@@ -164,8 +171,8 @@ svg {
 
 /* Thanh cuộn tinh gọn đồng bộ giấy & mực */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -200,6 +207,7 @@ svg {
   font-family: var(--font-serif);
 }
 
+/* Chỉ dùng JetBrains Mono cho số liệu, điểm số, bộ đếm & tỷ lệ */
 .font-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
