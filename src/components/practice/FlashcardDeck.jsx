@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { flashcards } from '../../data/index.js';
 import { useStudyProgress } from '../../hooks/useStudyProgress.js';
-import ProgressRing from '../ui/ProgressRing.jsx';
-import ScorePill from '../ui/ScorePill.jsx';
 
 const CATEGORY_FILTERS = [
   { id: 'all', label: 'Tất cả' },
@@ -15,11 +13,13 @@ const CATEGORY_FILTERS = [
 ];
 
 const CATEGORY_META = {
-  'nhan-biet': { label: 'Nhận biết', tone: 'nhan-biet' },
-  'thong-hieu': { label: 'Thông hiểu', tone: 'thong-hieu' },
+  'nhan-biet': { label: 'Nhận biết', tone: 'jade' },
+  'thong-hieu': { label: 'Thông hiểu', tone: 'ochre' },
   'tieng-viet': { label: 'Tiếng Việt', tone: 'ochre' },
-  'van-dung': { label: 'Vận dụng', tone: 'van-dung' },
+  'van-dung': { label: 'Vận dụng', tone: 'vermilion' },
 };
+
+const SWIPE_THRESHOLD_PX = 48;
 
 function shuffleIds(list) {
   const copy = [...list];
@@ -33,17 +33,48 @@ function shuffleIds(list) {
 function resolveLinkedPath(linkedId) {
   if (!linkedId) return null;
   if (linkedId.startsWith('dang-')) {
-    return { to: `/dang-bai/${linkedId}`, label: `Ôn ${linkedId.replace('dang-', 'Dạng ')}` };
+    return {
+      to: `/dang-bai/${linkedId}`,
+      label: `Ôn ${linkedId.replace('dang-', 'Dạng ')}`,
+    };
   }
   return { to: `/tieng-viet/${linkedId}`, label: 'Xem chuyên đề Tiếng Việt' };
 }
 
-export default function FlashcardDeck() {
+export default function FlashcardDeck({
+  targetCardId = null,
+  onClearTargetCard,
+}) {
   const { progress, setFlashcardStatus } = useStudyProgress();
+
   const [filterId, setFilterId] = useState('all');
   const [shuffledOrder, setShuffledOrder] = useState(null);
-  const [currentIdx, setCurrentIdx] = useState(0);
+  const [currentIdx, setCurrentIdx] = useState(() => {
+    if (!targetCardId) return 0;
+    const idx = flashcards.findIndex((c) => c.id === targetCardId);
+    return idx >= 0 ? idx : 0;
+  });
   const [isFlipped, setIsFlipped] = useState(false);
+  const [prevTargetCardId, setPrevTargetCardId] = useState(targetCardId);
+  const [swipeOffset, setSwipeOffset] = useState(0);
+
+  const cardRef = useRef(null);
+  const touchStartRef = useRef(null);
+  const justSwipedRef = useRef(false);
+
+  // Đồng bộ deep-link `?tool=flashcards&card=<id>` từ SearchModal 2.0
+  if (targetCardId !== prevTargetCardId) {
+    setPrevTargetCardId(targetCardId);
+    if (targetCardId) {
+      const targetIdx = flashcards.findIndex((c) => c.id === targetCardId);
+      if (targetIdx !== -1) {
+        setFilterId('all');
+        setShuffledOrder(null);
+        setCurrentIdx(targetIdx);
+        setIsFlipped(false);
+      }
+    }
+  }
 
   const countsByFilter = useMemo(() => {
     const map = {
@@ -93,27 +124,56 @@ export default function FlashcardDeck() {
       flashcards.filter((c) => progress.flashcards[c.id] === 'review').length,
     [progress.flashcards],
   );
+  const masteryPercent = Math.round((knownCount / flashcards.length) * 100);
 
   const goPrev = useCallback(() => {
     if (deck.length <= 1) return;
     setIsFlipped(false);
     setCurrentIdx((prev) => (prev <= 0 ? deck.length - 1 : prev - 1));
-  }, [deck.length]);
+    onClearTargetCard?.();
+  }, [deck.length, onClearTargetCard]);
 
   const goNext = useCallback(() => {
     if (deck.length <= 1) return;
     setIsFlipped(false);
     setCurrentIdx((prev) => (prev >= deck.length - 1 ? 0 : prev + 1));
-  }, [deck.length]);
+    onClearTargetCard?.();
+  }, [deck.length, onClearTargetCard]);
 
   const toggleFlip = useCallback(() => {
     if (!activeCard) return;
     setIsFlipped((prev) => !prev);
   }, [activeCard]);
 
-  // Phím tắt Space lật thẻ và ← / → chuyển thẻ
+  const handleMarkStatus = useCallback(
+    (status) => {
+      if (!activeCard) return;
+      const nextStatus = activeStatus === status ? null : status;
+      setFlashcardStatus(activeCard.id, nextStatus);
+      if (nextStatus && deck.length > 1) {
+        setIsFlipped(false);
+        // Nếu đang lọc "Chưa thuộc" và đánh dấu "Đã thuộc", thẻ hiện tại rời khỏi bộ nên giữ nguyên chỉ số
+        if (!(filterId === 'unlearned' && nextStatus === 'known')) {
+          setCurrentIdx((prev) => (prev >= deck.length - 1 ? 0 : prev + 1));
+        }
+        onClearTargetCard?.();
+      }
+    },
+    [
+      activeCard,
+      activeStatus,
+      deck.length,
+      filterId,
+      onClearTargetCard,
+      setFlashcardStatus,
+    ],
+  );
+
+  // Phím tắt Desktop: Space lật thẻ, ← / → chuyển thẻ, 1 Cần ôn lại, 2 Đã thuộc
   useEffect(() => {
     const handleKeyDown = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+
       const target = event.target;
       const tagName = target?.tagName?.toLowerCase();
       if (
@@ -127,6 +187,13 @@ export default function FlashcardDeck() {
       }
 
       if (event.code === 'Space' || event.key === ' ') {
+        // Không cướp phím Space khi người dùng đang focus vào nút/liên kết khác
+        if (
+          (tagName === 'button' || tagName === 'a') &&
+          target !== cardRef.current
+        ) {
+          return;
+        }
         event.preventDefault();
         toggleFlip();
       } else if (event.key === 'ArrowLeft') {
@@ -135,17 +202,24 @@ export default function FlashcardDeck() {
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
         goNext();
+      } else if (event.key === '1') {
+        event.preventDefault();
+        handleMarkStatus('review');
+      } else if (event.key === '2') {
+        event.preventDefault();
+        handleMarkStatus('known');
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toggleFlip, goPrev, goNext]);
+  }, [toggleFlip, goPrev, goNext, handleMarkStatus]);
 
   const handleFilterChange = (nextFilter) => {
     setFilterId(nextFilter);
     setCurrentIdx(0);
     setIsFlipped(false);
+    onClearTargetCard?.();
   };
 
   const handleShuffle = () => {
@@ -156,69 +230,118 @@ export default function FlashcardDeck() {
     }
     setCurrentIdx(0);
     setIsFlipped(false);
+    onClearTargetCard?.();
   };
 
-  const handleMarkStatus = (status) => {
-    if (!activeCard) return;
-    const nextStatus = activeStatus === status ? null : status;
-    setFlashcardStatus(activeCard.id, nextStatus);
-    if (nextStatus && deck.length > 1) {
-      setIsFlipped(false);
-      // Nếu đang lọc "Chưa thuộc" và đánh dấu "Đã thuộc", thẻ hiện tại rời khỏi bộ nên giữ nguyên chỉ số
-      if (!(filterId === 'unlearned' && nextStatus === 'known')) {
-        setCurrentIdx((prev) => (prev >= deck.length - 1 ? 0 : prev + 1));
+  // Cảm ứng vuốt trái/phải trên Mobile để chuyển thẻ mượt
+  const handleTouchStart = (event) => {
+    if (event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    touchStartRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      lockedHorizontal: false,
+    };
+    justSwipedRef.current = false;
+  };
+
+  const handleTouchMove = (event) => {
+    const start = touchStartRef.current;
+    if (!start || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+
+    if (!start.lockedHorizontal) {
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        start.lockedHorizontal = true;
+      } else if (Math.abs(dy) > 12) {
+        touchStartRef.current = null;
+        setSwipeOffset(0);
+        return;
+      }
+    }
+
+    if (start.lockedHorizontal) {
+      const clamped = Math.max(-64, Math.min(64, dx * 0.65));
+      setSwipeOffset(clamped);
+    }
+  };
+
+  const handleTouchEnd = (event) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    setSwipeOffset(0);
+
+    if (!start || !start.lockedHorizontal || event.changedTouches.length === 0) {
+      return;
+    }
+
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+
+    if (Math.abs(dx) >= SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      justSwipedRef.current = true;
+      if (dx < 0) {
+        goNext();
+      } else {
+        goPrev();
       }
     }
   };
 
+  const handleTouchCancel = () => {
+    touchStartRef.current = null;
+    setSwipeOffset(0);
+  };
+
+  const handleCardClick = () => {
+    if (justSwipedRef.current) {
+      justSwipedRef.current = false;
+      return;
+    }
+    toggleFlip();
+  };
+
   const linkedTarget = activeCard ? resolveLinkedPath(activeCard.linkedId) : null;
   const catMeta = activeCard
-    ? CATEGORY_META[activeCard.category] ?? { label: activeCard.category, tone: 'neutral' }
+    ? CATEGORY_META[activeCard.category] ?? {
+        label: activeCard.category,
+        tone: 'jade',
+      }
     : null;
 
   return (
-    <section className="paper-card flashcard-section editorial-stack" aria-labelledby="cram-flashcards-heading">
-      <div className="flashcard-header">
-        <div>
-          <span className="section-kicker">
-            Bộ thẻ lật 3D ôn công thức • {flashcards.length} thẻ chuẩn Sở TP.HCM
-          </span>
-          <h2 id="cram-flashcards-heading" className="practice-panel-title">
-            Flashcard Công thức &amp; Mẹo ăn điểm
-          </h2>
-        </div>
-
-        <ProgressRing
-          value={knownCount}
-          max={flashcards.length}
-          size={58}
-          strokeWidth={4.5}
-          tone="jade"
-          displayValue={`${knownCount}/${flashcards.length}`}
-          label="Thẻ đã thuộc"
-          sublabel={
-            reviewCount > 0
-              ? `${reviewCount} thẻ đánh dấu cần ôn lại`
-              : 'Nhấn Space để lật • ← → chuyển thẻ'
-          }
-        />
-      </div>
+    <section
+      className="fc-deck"
+      aria-labelledby="cram-flashcards-heading"
+    >
+      <h2 id="cram-flashcards-heading" className="sr-only">
+        Flashcard 3D Công thức và Mẹo ăn điểm
+      </h2>
 
       {/* Bộ lọc nhóm thẻ & nút xáo trộn */}
-      <div className="flashcard-controls-bar">
-        <div className="practice-mode-pills" role="tablist" aria-label="Lọc bộ Flashcard theo nhóm">
+      <div className="fc-toolbar">
+        <div
+          className="fc-filter-strip"
+          role="tablist"
+          aria-label="Lọc bộ Flashcard theo nhóm"
+        >
           {CATEGORY_FILTERS.map((f) => (
             <button
               key={f.id}
               type="button"
               role="tab"
               aria-selected={filterId === f.id}
-              className="practice-mode-pill"
+              className="fc-filter-pill"
               data-active={filterId === f.id ? 'true' : 'false'}
               onClick={() => handleFilterChange(f.id)}
             >
               <span>{f.label}</span>
-              <span className="font-mono">({countsByFilter[f.id] ?? 0})</span>
+              <span className="fc-filter-count font-mono">
+                {countsByFilter[f.id] ?? 0}
+              </span>
             </button>
           ))}
         </div>
@@ -228,127 +351,220 @@ export default function FlashcardDeck() {
           className={`btn btn-sm ${shuffledOrder ? 'btn-active' : 'btn-secondary'}`}
           onClick={handleShuffle}
         >
-          {shuffledOrder ? '✓ Đang trộn ngẫu nhiên' : '⇄ Trộn thẻ'}
+          {shuffledOrder ? '✓ Đang trộn thẻ' : '⇄ Trộn thẻ'}
         </button>
       </div>
 
       {!activeCard ? (
-        <div className="practice-empty-card">
-          <h3>Bạn đã thuộc toàn bộ {flashcards.length}/{flashcards.length} thẻ!</h3>
-          <p className="text-secondary">
-            Không còn thẻ nào trong nhóm “Chưa thuộc”. Bạn có thể quay về xem lại toàn bộ 37 thẻ để
-            duy trì phản xạ trước giờ thi.
+        <div className="paper-card fc-empty-card">
+          <h3 className="fc-empty-title">
+            Bạn đã thuộc toàn bộ {flashcards.length}/{flashcards.length} thẻ!
+          </h3>
+          <p className="fc-empty-desc">
+            Không còn thẻ nào trong nhóm “Chưa thuộc”. Bạn có thể quay về xem
+            lại toàn bộ {flashcards.length} thẻ để duy trì phản xạ trước giờ
+            vào phòng thi.
           </p>
           <button
             type="button"
             className="btn btn-primary btn-sm"
             onClick={() => handleFilterChange('all')}
           >
-            Xem lại toàn bộ 37 thẻ →
+            Xem lại toàn bộ {flashcards.length} thẻ →
           </button>
         </div>
       ) : (
-        <div className="flashcard-stage-wrap editorial-stack">
-          {/* Thẻ lật 3D CSS rotateY */}
-          <div className="flashcard-scene">
+        <div className="fc-stage-shell">
+          {/* Thanh tiến độ thuộc thẻ mảnh ngay đỉnh sân khấu thẻ */}
+          <div className="fc-progress-header">
+            <div className="meta-inline fc-progress-meta">
+              <span className="meta-inline-item--jade">
+                Đã thuộc{' '}
+                <strong className="font-mono">
+                  {knownCount}/{flashcards.length}
+                </strong>{' '}
+                (<span className="font-mono">{masteryPercent}%</span>)
+              </span>
+              {reviewCount > 0 && (
+                <>
+                  <span className="meta-inline-sep" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="meta-inline-item--vermilion">
+                    <span className="font-mono">{reviewCount}</span> cần ôn lại
+                  </span>
+                </>
+              )}
+            </div>
+            <span className="fc-deck-counter font-mono">
+              {String(safeIdx + 1).padStart(2, '0')} /{' '}
+              {String(deck.length).padStart(2, '0')}
+            </span>
+          </div>
+
+          <div
+            className="fc-progress-track"
+            role="progressbar"
+            aria-label="Tiến độ thuộc Flashcard"
+            aria-valuenow={knownCount}
+            aria-valuemin={0}
+            aria-valuemax={flashcards.length}
+          >
             <div
-              className="flashcard-card"
-              data-flipped={isFlipped ? 'true' : 'false'}
-              data-status={activeStatus ?? 'none'}
-              role="button"
-              tabIndex={0}
-              aria-pressed={isFlipped}
-              aria-label={
-                isFlipped
-                  ? 'Đang xem mặt sau đáp án. Nhấn hoặc gõ Space để lật về mặt trước.'
-                  : 'Đang xem mặt trước câu hỏi. Nhấn hoặc gõ Space để lật xem đáp án.'
+              className="fc-progress-fill"
+              style={{ width: `${masteryPercent}%` }}
+            />
+          </div>
+
+          {/* Sân khấu thẻ 3D — CSS Grid Overlay tự giãn chiều cao mượt không có scrollbar */}
+          <div
+            className="fc-scene"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchCancel}
+          >
+            <div
+              className="fc-swipe-wrap"
+              data-dragging={swipeOffset !== 0 ? 'true' : 'false'}
+              style={
+                swipeOffset !== 0
+                  ? { transform: `translateX(${swipeOffset}px)` }
+                  : undefined
               }
-              onClick={toggleFlip}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  toggleFlip();
-                }
-              }}
             >
-              {/* MẶT TRƯỚC */}
-              <div className="flashcard-face flashcard-face--front">
-                <div className="flashcard-face-top">
-                  <div className="quiz-card-badges">
-                    <ScorePill label={catMeta.label} tone={catMeta.tone} size="sm" />
-                    <span className="meta-tag">{activeCard.tag}</span>
-                  </div>
-                  <div className="flashcard-face-right">
+              <div
+                ref={cardRef}
+                className="fc-card"
+                data-flipped={isFlipped ? 'true' : 'false'}
+                data-status={activeStatus ?? 'none'}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isFlipped}
+                aria-label={
+                  isFlipped
+                    ? 'Đang xem mặt sau công thức. Chạm hoặc nhấn Space để lật về mặt trước.'
+                    : 'Đang xem mặt trước câu hỏi. Chạm hoặc nhấn Space để lật xem công thức.'
+                }
+                onClick={handleCardClick}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    toggleFlip();
+                  }
+                }}
+              >
+                {/* MẶT TRƯỚC */}
+                <div
+                  className="fc-face fc-face--front"
+                  aria-hidden={isFlipped ? 'true' : 'false'}
+                >
+                  <div className="fc-face-top">
+                    <div className="meta-inline">
+                      <span className={`meta-inline-item--${catMeta.tone}`}>
+                        {catMeta.label}
+                      </span>
+                      <span className="meta-inline-sep" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="fc-tag-text">{activeCard.tag}</span>
+                    </div>
+
                     {activeStatus === 'known' && (
-                      <span className="mastery-mini-badge mastery-mini-badge--done">
+                      <span className="fc-status-chip fc-status-chip--known">
                         ✓ Đã thuộc
                       </span>
                     )}
                     {activeStatus === 'review' && (
-                      <span className="mastery-mini-badge mastery-mini-badge--review">
+                      <span className="fc-status-chip fc-status-chip--review">
                         ↻ Cần ôn lại
                       </span>
                     )}
-                    <span className="font-mono text-secondary" style={{ fontSize: 'var(--text-xs)' }}>
-                      {safeIdx + 1} / {deck.length}
+                  </div>
+
+                  <div className="fc-face-body">
+                    <span className="fc-side-label">Câu hỏi gợi nhớ</span>
+                    <p className="fc-front-text">{activeCard.front}</p>
+                  </div>
+
+                  <div className="fc-face-footer">
+                    <span className="fc-flip-prompt">
+                      Chạm thẻ hoặc nhấn <kbd className="kbd">Space</kbd> để lật
+                      xem công thức
+                    </span>
+                    <span className="fc-flip-cue" aria-hidden="true">
+                      Lật ↻
                     </span>
                   </div>
                 </div>
 
-                <div className="flashcard-face-body">
-                  <span className="flashcard-side-kicker">Câu hỏi / Gợi nhớ</span>
-                  <p className="flashcard-front-text">{activeCard.front}</p>
-                </div>
-
-                <div className="flashcard-face-footer">
-                  <span className="text-secondary" style={{ fontSize: 'var(--text-xs)' }}>
-                    Nhấp vào thẻ hoặc nhấn <kbd className="kbd">Space</kbd> để lật xem công thức
-                  </span>
-                </div>
-              </div>
-
-              {/* MẶT SAU */}
-              <div className="flashcard-face flashcard-face--back">
-                <div className="flashcard-face-top">
-                  <div className="quiz-card-badges">
-                    <ScorePill label="Công thức chuẩn" tone="jade" size="sm" />
-                    <span className="meta-tag">{activeCard.tag}</span>
-                  </div>
-                  <span className="font-mono text-secondary" style={{ fontSize: 'var(--text-xs)' }}>
-                    {safeIdx + 1} / {deck.length}
-                  </span>
-                </div>
-
-                <div className="flashcard-face-body flashcard-face-body--back">
-                  <div className="flashcard-back-text">{activeCard.back}</div>
-                  {activeCard.tip && (
-                    <div className="flashcard-tip-box">
-                      <strong>Mẹo tránh mất điểm:</strong> {activeCard.tip}
+                {/* MẶT SAU */}
+                <div
+                  className="fc-face fc-face--back"
+                  aria-hidden={isFlipped ? 'false' : 'true'}
+                >
+                  <div className="fc-face-top">
+                    <div className="meta-inline">
+                      <span className="meta-inline-item--jade">
+                        Công thức chuẩn
+                      </span>
+                      <span className="meta-inline-sep" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="fc-tag-text">{activeCard.tag}</span>
                     </div>
-                  )}
-                </div>
 
-                <div className="flashcard-face-footer">
-                  <span className="text-secondary" style={{ fontSize: 'var(--text-xs)' }}>
-                    Nhấn <kbd className="kbd">Space</kbd> để lật lại mặt trước
-                  </span>
-                  {linkedTarget && (
-                    <Link
-                      to={linkedTarget.to}
-                      className="btn btn-ghost btn-sm"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {linkedTarget.label} →
-                    </Link>
-                  )}
+                    {activeStatus === 'known' && (
+                      <span className="fc-status-chip fc-status-chip--known">
+                        ✓ Đã thuộc
+                      </span>
+                    )}
+                    {activeStatus === 'review' && (
+                      <span className="fc-status-chip fc-status-chip--review">
+                        ↻ Cần ôn lại
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="fc-face-body fc-face-body--back">
+                    <div className="fc-back-text">{activeCard.back}</div>
+                    {activeCard.tip && (
+                      <div className="fc-tip-box">
+                        <span className="fc-tip-dot" aria-hidden="true" />
+                        <div>
+                          <strong className="fc-tip-label">
+                            Mẹo tránh mất điểm:
+                          </strong>{' '}
+                          <span>{activeCard.tip}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="fc-face-footer">
+                    <span className="fc-flip-prompt">
+                      Chạm thẻ hoặc nhấn <kbd className="kbd">Space</kbd> để lật
+                      lại
+                    </span>
+                    {linkedTarget && (
+                      <Link
+                        to={linkedTarget.to}
+                        className="btn btn-ghost btn-sm fc-linked-btn"
+                        tabIndex={isFlipped ? 0 : -1}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {linkedTarget.label} →
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Thanh nút điều khiển & Đánh dấu Đã thuộc / Cần ôn lại */}
-          <div className="flashcard-action-bar">
-            <div className="flashcard-nav-group">
+          <div className="fc-action-bar">
+            <div className="fc-nav-group">
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -363,7 +579,7 @@ export default function FlashcardDeck() {
                 className="btn btn-secondary btn-sm"
                 onClick={toggleFlip}
               >
-                ↻ Lật thẻ <kbd className="kbd">Space</kbd>
+                ↻ Lật thẻ <kbd className="kbd fc-btn-kbd">Space</kbd>
               </button>
               <button
                 type="button"
@@ -376,15 +592,17 @@ export default function FlashcardDeck() {
               </button>
             </div>
 
-            <div className="flashcard-mark-group">
+            <div className="fc-mark-group">
               <button
                 type="button"
                 className={`btn btn-sm ${
-                  activeStatus === 'review' ? 'btn-review-active' : 'btn-secondary'
+                  activeStatus === 'review'
+                    ? 'fc-btn-review-active'
+                    : 'btn-secondary'
                 }`}
                 onClick={() => handleMarkStatus('review')}
               >
-                ↻ Cần ôn lại
+                ↻ Cần ôn lại <kbd className="kbd fc-btn-kbd">1</kbd>
               </button>
               <button
                 type="button"
@@ -393,19 +611,22 @@ export default function FlashcardDeck() {
                 }`}
                 onClick={() => handleMarkStatus('known')}
               >
-                ✓ Đã thuộc
+                ✓ Đã thuộc <kbd className="kbd fc-btn-kbd">2</kbd>
               </button>
             </div>
           </div>
 
-          {/* Thanh phím tắt gợi ý */}
-          <div className="flashcard-shortcut-hint">
-            <span>
-              Phím tắt: <kbd className="kbd">Space</kbd> lật thẻ • <kbd className="kbd">←</kbd>{' '}
-              <kbd className="kbd">→</kbd> chuyển thẻ • Trạng thái lưu tự động trong{' '}
-              <code>localStorage</code>
-            </span>
-          </div>
+          {/* Dòng gợi ý phím tắt (Desktop) & vuốt cảm ứng (Mobile) — không có jargon kỹ thuật */}
+          <p className="fc-shortcut-hint fc-shortcut-hint--desktop">
+            Phím tắt: <kbd className="kbd">Space</kbd> lật thẻ ·{' '}
+            <kbd className="kbd">←</kbd> <kbd className="kbd">→</kbd> chuyển thẻ
+            · <kbd className="kbd">1</kbd> Cần ôn lại ·{' '}
+            <kbd className="kbd">2</kbd> Đã thuộc · Tự động lưu tiến độ
+          </p>
+          <p className="fc-shortcut-hint fc-shortcut-hint--mobile">
+            Chạm vào thẻ để lật · Vuốt trái hoặc phải để chuyển thẻ · Tự động
+            lưu tiến độ
+          </p>
         </div>
       )}
     </section>

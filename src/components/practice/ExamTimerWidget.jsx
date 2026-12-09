@@ -1,13 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  EXAM_TIMER_MODES,
-  useExamTimer,
-} from '../../hooks/useExamTimer.js';
-import {
-  PROGRESS_STORAGE_KEY,
-  useStudyProgress,
-} from '../../hooks/useStudyProgress.js';
+import { EXAM_TIMER_MODES, useExamTimer } from '../../hooks/useExamTimer.js';
+import { useStudyProgress } from '../../hooks/useStudyProgress.js';
 import ScorePill from '../ui/ScorePill.jsx';
 
 export default function ExamTimerWidget() {
@@ -37,7 +31,7 @@ export default function ExamTimerWidget() {
     URL.revokeObjectURL(url);
     setBackupFeedback({
       ok: true,
-      message: `Đã tải tệp sao lưu JSON (${a.download}).`,
+      message: `Đã tải tệp sao lưu (${a.download}).`,
     });
   };
 
@@ -46,12 +40,13 @@ export default function ExamTimerWidget() {
       await navigator.clipboard.writeText(exportProgressJson());
       setBackupFeedback({
         ok: true,
-        message: 'Đã sao chép toàn bộ JSON tiến độ vào bộ nhớ tạm.',
+        message: 'Đã sao chép dữ liệu tiến độ vào bộ nhớ tạm.',
       });
     } catch {
       setBackupFeedback({
         ok: false,
-        message: 'Trình duyệt không cho phép sao chép tự động — hãy dùng nút Tải tệp JSON.',
+        message:
+          'Trình duyệt không cho phép sao chép tự động — bạn hãy dùng nút Tải tệp sao lưu.',
       });
     }
   };
@@ -83,14 +78,24 @@ export default function ExamTimerWidget() {
     });
   };
 
+  const quickPracticeLink =
+    timer.modeId === 'essay-15'
+      ? { to: '/luyen-tap?tab=essay', label: 'Mở Xưởng viết Câu 5 →' }
+      : { to: '/de-mau', label: 'Mở Phòng Soi đề mẫu →' };
+
   return (
-    <div className="editorial-grid editorial-grid--2 cram-tools-grid">
-      {/* Bảng điều khiển đồng hồ thi thử 30 phút / 15 phút */}
-      <section className="paper-card timer-widget editorial-stack" aria-labelledby="cram-timer-heading">
-        <div className="formula-step-head">
+    <div className="cram-timer-grid">
+      {/* Cột 1: Bảng điều khiển đồng hồ thi thử 30 phút / 15 phút */}
+      <section
+        className="paper-card tmr-card"
+        aria-labelledby="cram-timer-heading"
+      >
+        <div className="tmr-head">
           <div>
-            <span className="section-kicker">Đồng hồ chạy bền bỉ xuyên mọi trang</span>
-            <h2 id="cram-timer-heading" className="practice-panel-title">
+            <span className="tmr-kicker">
+              Chạy bền bỉ xuyên suốt mọi trang học
+            </span>
+            <h2 id="cram-timer-heading" className="tmr-title">
               Đồng hồ thi thử 30p / 15p
             </h2>
           </div>
@@ -115,16 +120,19 @@ export default function ExamTimerWidget() {
           />
         </div>
 
-        {/* Chọn chế độ 30p hoặc 15p */}
-        <div className="timer-mode-switch" role="tablist" aria-label="Chọn chế độ đồng hồ">
+        {/* Bộ chọn chế độ 30p hoặc 15p */}
+        <div
+          className="segmented-tabs segmented-tabs--full tmr-mode-tabs"
+          role="tablist"
+          aria-label="Chọn chế độ đồng hồ"
+        >
           {Object.values(EXAM_TIMER_MODES).map((mode) => (
             <button
               key={mode.id}
               type="button"
               role="tab"
               aria-selected={timer.modeId === mode.id}
-              className="practice-mode-pill"
-              data-active={timer.modeId === mode.id ? 'true' : 'false'}
+              className="segmented-tab"
               onClick={() => timer.setMode(mode.id)}
             >
               {mode.shortLabel}
@@ -132,43 +140,57 @@ export default function ExamTimerWidget() {
           ))}
         </div>
 
-        {/* Màn hình đếm ngược chính */}
-        <div className="timer-readout-card" data-status={timer.status}>
-          <div className="timer-clock font-mono" aria-live="off">
-            {timer.formattedRemaining}
+        {/* Màn hình đếm ngược sắc nét + Thanh timeline chặng theo tỷ lệ thời gian */}
+        <div className="tmr-readout" data-status={timer.status}>
+          <div className="tmr-clock-row">
+            <div className="tmr-clock font-mono" aria-live="off">
+              {timer.formattedRemaining}
+            </div>
+            <div className="tmr-stage-summary">
+              <span
+                className={`meta-inline-item--${timer.currentStage.tone} tmr-stage-name`}
+              >
+                {timer.currentStage.label}
+              </span>
+              <span className="font-mono tmr-stage-window">
+                {timer.currentStage.windowLabel}
+              </span>
+            </div>
           </div>
 
-          <div className="timer-stage-active">
-            <ScorePill
-              label={`${timer.currentStage.label} (${timer.currentStage.windowLabel})`}
-              tone={timer.currentStage.tone}
-              size="sm"
-            />
-            <p className="timer-stage-cue">{timer.currentStage.cue}</p>
-          </div>
+          <p className="tmr-stage-cue">{timer.currentStage.cue}</p>
 
-          {/* Thanh tiến trình theo các chặng */}
-          <div className="timer-progress-track" aria-hidden="true">
+          {/* Thanh tiến trình mảnh */}
+          <div className="tmr-progress-track" aria-hidden="true">
             <div
-              className="timer-progress-fill"
+              className="tmr-progress-fill"
+              data-status={timer.status}
               style={{ width: `${timer.progressPercent}%` }}
             />
           </div>
 
-          {/* Các chặng chiến thuật */}
-          <div className="timer-stages-list">
+          {/* Thanh timeline các chặng chiến thuật */}
+          <div
+            className="tmr-timeline"
+            data-count={timer.mode.stages.length}
+            aria-label="Các chặng chiến thuật"
+          >
             {timer.mode.stages.map((stage, idx) => {
               const isCurrent = idx === timer.currentStageIndex && timer.isActive;
               const isPassed = timer.elapsedSec >= stage.endSec;
+
               return (
                 <div
                   key={stage.id}
-                  className="timer-stage-pill"
+                  className="tmr-timeline-seg"
                   data-current={isCurrent ? 'true' : 'false'}
                   data-passed={isPassed ? 'true' : 'false'}
+                  data-tone={stage.tone}
                 >
-                  <span className="font-mono">{stage.windowLabel}</span>
-                  <span>{stage.label}</span>
+                  <span className="tmr-timeline-window font-mono">
+                    {stage.windowLabel}
+                  </span>
+                  <span className="tmr-timeline-label">{stage.label}</span>
                 </div>
               );
             })}
@@ -177,9 +199,14 @@ export default function ExamTimerWidget() {
 
         {/* Nhắc nhẹ chuyển chặng */}
         {timer.stageNotice && (
-          <div className="editorial-note editorial-note--ochre timer-notice-banner" role="status">
-            <div style={{ flex: 1 }}>
-              <span className="editorial-note-label">{timer.stageNotice.title}:</span>
+          <div
+            className="editorial-note editorial-note--ochre tmr-notice"
+            role="status"
+          >
+            <div className="tmr-notice-body">
+              <span className="editorial-note-label">
+                {timer.stageNotice.title}:
+              </span>
               {timer.stageNotice.message}
             </div>
             <button
@@ -194,7 +221,7 @@ export default function ExamTimerWidget() {
         )}
 
         {/* Nút điều khiển đồng hồ */}
-        <div className="timer-controls-row">
+        <div className="tmr-controls">
           {timer.status === 'running' ? (
             <button
               type="button"
@@ -222,103 +249,110 @@ export default function ExamTimerWidget() {
             ↺ Đặt lại
           </button>
 
-          <Link to="/de-mau" className="btn btn-ghost btn-sm">
-            Mở Phòng Soi đề mẫu →
+          <Link to={quickPracticeLink.to} className="btn btn-ghost btn-sm">
+            {quickPracticeLink.label}
           </Link>
         </div>
 
-        <p className="text-secondary" style={{ fontSize: 'var(--text-xs)' }}>
-          Khi bấm chạy, thanh đồng hồ thu gọn sẽ tự động nổi ở góc dưới màn hình để bạn thoải mái
-          chuyển sang <strong>Phòng Soi đề mẫu</strong> hay <strong>Xưởng viết Câu 5</strong> mà
-          không bị ngắt quãng.
+        <p className="tmr-footnote">
+          Khi bấm chạy, đồng hồ thu gọn sẽ nổi nhẹ ở góc dưới để bạn thoải mái
+          chuyển sang <strong>Phòng Soi đề mẫu</strong> hay{' '}
+          <strong>Xưởng viết Câu 5</strong> mà không bị ngắt quãng.
         </p>
       </section>
 
-      {/* Khu vực Sao lưu JSON & Quản lý tiến độ localStorage */}
-      <section className="paper-card backup-widget editorial-stack" aria-labelledby="cram-backup-heading">
-        <div className="formula-step-head">
+      {/* Cột 2: Sao lưu & Quản lý tiến độ học (không chứa từ ngữ kỹ thuật) */}
+      <section
+        className="paper-card bkp-card"
+        aria-labelledby="cram-backup-heading"
+      >
+        <div className="tmr-head">
           <div>
-            <span className="section-kicker">
-              Namespace: <code>{PROGRESS_STORAGE_KEY}</code>
-            </span>
-            <h2 id="cram-backup-heading" className="practice-panel-title">
-              Sao lưu &amp; Quản lý tiến độ học
+            <span className="tmr-kicker">Lưu tự động trên trình duyệt này</span>
+            <h2 id="cram-backup-heading" className="tmr-title">
+              Sao lưu &amp; Quản lý tiến độ
             </h2>
           </div>
           <ScorePill
-            label="Tổng tiến độ"
+            label="Hoàn thành"
             points={`${summary.overallPercent}%`}
             tone="jade"
             size="sm"
           />
         </div>
 
-        <div className="backup-stats-grid">
-          <div className="backup-stat-cell">
-            <span className="font-mono backup-stat-val">
+        <p className="bkp-desc">
+          Tiến độ học tập được lưu tự động trên trình duyệt này. Bạn có thể tải
+          tệp sao lưu để chuyển sang máy tính hoặc điện thoại khác bất cứ lúc
+          nào.
+        </p>
+
+        <div className="bkp-stats-grid">
+          <div className="bkp-stat-cell">
+            <span className="font-mono bkp-stat-val">
               {summary.masteredLessonsCount}/{summary.totalLessons}
             </span>
-            <span className="backup-stat-lbl">Dạng đã nắm vững</span>
+            <span className="bkp-stat-lbl">Dạng đã nắm vững</span>
           </div>
-          <div className="backup-stat-cell">
-            <span className="font-mono backup-stat-val">
+          <div className="bkp-stat-cell">
+            <span className="font-mono bkp-stat-val">
               {summary.knownFlashcardsCount}/{summary.totalFlashcards}
             </span>
-            <span className="backup-stat-lbl">Flashcard đã thuộc</span>
+            <span className="bkp-stat-lbl">Flashcard đã thuộc</span>
           </div>
-          <div className="backup-stat-cell">
-            <span className="font-mono backup-stat-val">
+          <div className="bkp-stat-cell">
+            <span className="font-mono bkp-stat-val">
               {summary.viewedExamsCount}/{summary.totalExams}
             </span>
-            <span className="backup-stat-lbl">
+            <span className="bkp-stat-lbl">
               Đề đã soi ({summary.gradedExamsCount} tự chấm)
             </span>
           </div>
-          <div className="backup-stat-cell">
-            <span className="font-mono backup-stat-val">
+          <div className="bkp-stat-cell">
+            <span className="font-mono bkp-stat-val">
               {summary.draftedEssaysCount}/{summary.totalEssays}
             </span>
-            <span className="backup-stat-lbl">
-              Xưởng Câu 5 ({summary.gradedEssaysCount} đã chấm)
+            <span className="bkp-stat-lbl">
+              Câu 5 ({summary.gradedEssaysCount} đã chấm)
             </span>
           </div>
-          <div className="backup-stat-cell">
-            <span className="font-mono backup-stat-val">
+          <div className="bkp-stat-cell">
+            <span className="font-mono bkp-stat-val">
               {summary.completedErrorFixCount}/{summary.totalErrorFix}
             </span>
-            <span className="backup-stat-lbl">Bài sửa lỗi đạt chuẩn</span>
+            <span className="bkp-stat-lbl">Bài sửa lỗi đạt chuẩn</span>
           </div>
-          <div className="backup-stat-cell">
-            <span className="font-mono backup-stat-val">
+          <div className="bkp-stat-cell">
+            <span className="font-mono bkp-stat-val">
               {summary.quizAttemptsCount} lượt
             </span>
-            <span className="backup-stat-lbl">
+            <span className="bkp-stat-lbl">
               Checklist: {summary.checkedChecklistCount}/{summary.totalChecklist}
             </span>
           </div>
         </div>
 
-        <div className="backup-actions-group">
+        <div className="bkp-actions">
           <button
             type="button"
             className="btn btn-primary btn-sm"
             onClick={handleDownloadJson}
           >
-            ↓ Xuất sao lưu JSON
+            ↓ Tải tệp sao lưu
           </button>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={handleCopyJson}
           >
-            Sao chép JSON
+            Sao chép dữ liệu
           </button>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={() => fileInputRef.current?.click()}
           >
-            ↑ Nhập tệp sao lưu JSON
+            ↑ Khôi phục từ tệp
           </button>
           <input
             ref={fileInputRef}
@@ -326,7 +360,7 @@ export default function ExamTimerWidget() {
             accept="application/json,.json"
             onChange={handleImportFile}
             className="sr-only"
-            aria-label="Chọn tệp sao lưu tiến độ JSON"
+            aria-label="Chọn tệp sao lưu tiến độ"
           />
         </div>
 
@@ -346,25 +380,25 @@ export default function ExamTimerWidget() {
           </div>
         )}
 
-        <div className="backup-danger-zone">
+        <div className="bkp-danger-zone">
           {!confirmReset ? (
             <button
               type="button"
-              className="btn btn-ghost btn-sm backup-reset-trigger"
+              className="btn btn-ghost btn-sm bkp-reset-trigger"
               onClick={() => setConfirmReset(true)}
             >
-              Đặt lại toàn bộ tiến độ cục bộ…
+              Xóa toàn bộ tiến độ để bắt đầu lại…
             </button>
           ) : (
-            <div className="backup-confirm-box" role="alert">
+            <div className="bkp-confirm-box" role="alert">
               <span>
-                Bạn chắc chắn muốn xóa sạch toàn bộ tiến độ, nháp Câu 5 và điểm tự chấm trên trình
-                duyệt này?
+                Bạn chắc chắn muốn xóa toàn bộ tiến độ, bài nháp Câu 5 và điểm
+                tự chấm trên trình duyệt này?
               </span>
-              <div className="backup-confirm-btns">
+              <div className="bkp-confirm-btns">
                 <button
                   type="button"
-                  className="btn btn-sm backup-confirm-danger"
+                  className="btn btn-sm bkp-confirm-danger"
                   onClick={handleConfirmReset}
                 >
                   Xác nhận xóa hết

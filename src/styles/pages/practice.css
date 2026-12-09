@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Warm Editorial 2.0 — PracticePage (Phòng Luyện tập)
-   QuickQuiz • ErrorFixer (16 bài) • EssayRubricGrader (Câu 5 + Line Meter)
+   Warm Editorial 2.0 — PracticePage & CramPage (Phòng Luyện tập & Ôn cấp tốc)
+   QuickQuiz • ErrorFixer • EssayRubricGrader • Flashcard 3D • Checklist • Timer
    100% Vanilla CSS • 3 Chế độ giấy • Phẳng tinh tế • Không tràn ngang Mobile
    ========================================================================== */
 
@@ -1986,5 +1986,1192 @@
 
   .line-meter-tick--12 {
     font-size: 0.64rem;
+  }
+}
+
+
+/* ==========================================================================
+   7. CramPage (Trung tâm Ôn cấp tốc) — Flashcard 3D (CSS Grid Auto-Height)
+   ========================================================================== */
+.fc-deck {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.fc-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.fc-filter-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.fc-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink-secondary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial),
+    color var(--dur-fast) var(--ease-editorial);
+}
+
+.fc-filter-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.fc-filter-pill[data-active='true'] {
+  background-color: var(--ink-primary);
+  color: var(--bg-surface);
+  border-color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.fc-filter-count {
+  font-size: 0.7rem;
+  opacity: 0.78;
+}
+
+.fc-empty-card {
+  max-width: 640px;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fc-empty-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  color: var(--ink-primary);
+}
+
+.fc-empty-desc {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--ink-secondary);
+  max-width: 48ch;
+}
+
+.fc-stage-shell {
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.fc-progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.fc-progress-meta {
+  font-size: var(--text-xs);
+}
+
+.fc-deck-counter {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.fc-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.fc-progress-fill {
+  height: 100%;
+  background-color: var(--accent-jade);
+  border-radius: var(--radius-pill);
+  transition: width 260ms var(--ease-editorial);
+}
+
+/* Sân khấu 3D: CSS Grid overlay để 2 mặt tự giãn chiều cao theo mặt dài hơn */
+.fc-scene {
+  perspective: 1400px;
+  width: 100%;
+}
+
+.fc-swipe-wrap {
+  width: 100%;
+  transition: transform 220ms var(--ease-editorial);
+}
+
+.fc-swipe-wrap[data-dragging='true'] {
+  transition: none;
+}
+
+.fc-card {
+  display: grid;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.52s var(--ease-editorial);
+  cursor: pointer;
+  outline: none;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fc-card:focus-visible .fc-face {
+  box-shadow: 0 0 0 2.5px var(--accent-jade);
+}
+
+.fc-card[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+
+.fc-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 296px;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-paper);
+  box-shadow: var(--shadow-paper);
+  transition: border-color var(--dur-fast) var(--ease-editorial);
+}
+
+.fc-face--front {
+  transform: rotateY(0deg);
+  background-color: var(--bg-paper-tint);
+  border-top: 2px solid var(--accent-vermilion);
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.fc-face--back {
+  transform: rotateY(180deg);
+  background-color: var(--bg-surface);
+  border-top: 2px solid var(--accent-jade);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.fc-card[data-flipped='true'] .fc-face--front {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.fc-card[data-flipped='true'] .fc-face--back {
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.fc-face-top,
+.fc-face-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.fc-face-footer {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-hairline);
+}
+
+.fc-tag-text {
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+.fc-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fc-status-chip--known {
+  background-color: var(--surface-tint-jade);
+  color: var(--accent-jade-ink);
+  border: 1px solid var(--border-jade);
+}
+
+.fc-status-chip--review {
+  background-color: var(--surface-tint-vermilion);
+  color: var(--accent-vermilion-ink);
+  border: 1px solid var(--border-vermilion);
+}
+
+.fc-face-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.fc-face-body--back {
+  justify-content: flex-start;
+  gap: var(--space-4);
+}
+
+.fc-side-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.fc-front-text {
+  font-family: var(--font-serif);
+  font-size: calc(clamp(1.12rem, 1.9vw, 1.42rem) * var(--reading-scale));
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink-primary);
+}
+
+.fc-back-text {
+  font-size: var(--text-base);
+  line-height: var(--reading-leading);
+  white-space: pre-line;
+  color: var(--ink-primary);
+}
+
+.fc-tip-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-tint-ochre);
+  border: 1px solid var(--border-ochre);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--ink-primary);
+}
+
+.fc-tip-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  margin-top: 0.56em;
+  background-color: var(--accent-ochre);
+}
+
+.fc-tip-label {
+  color: var(--accent-ochre-ink);
+  font-weight: 600;
+}
+
+.fc-flip-prompt {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.fc-flip-cue {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.fc-linked-btn {
+  color: var(--accent-jade-ink);
+}
+
+.fc-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding-top: var(--space-1);
+}
+
+.fc-nav-group,
+.fc-mark-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.fc-btn-review-active {
+  background-color: var(--surface-tint-vermilion);
+  color: var(--accent-vermilion-ink);
+  border-color: var(--border-vermilion);
+}
+
+.fc-btn-review-active:hover:not(:disabled) {
+  background-color: var(--accent-vermilion-soft);
+  border-color: var(--accent-vermilion);
+}
+
+.fc-shortcut-hint {
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.fc-shortcut-hint--mobile {
+  display: none;
+}
+
+/* ==========================================================================
+   8. CramPage — Checklist 3 phút soát bài (Thiết kế 2 tầng quét nhanh)
+   ========================================================================== */
+.chk-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.chk-topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.chk-topbar-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.chk-heading {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  color: var(--ink-primary);
+}
+
+.chk-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.chk-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.chk-progress-fill {
+  height: 100%;
+  background-color: var(--accent-ochre);
+  border-radius: var(--radius-pill);
+  transition:
+    width 240ms var(--ease-editorial),
+    background-color 240ms var(--ease-editorial);
+}
+
+.chk-progress-fill[data-complete='true'] {
+  background-color: var(--accent-jade);
+}
+
+.chk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chk-row {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-paper);
+  background-color: var(--bg-surface);
+  transition:
+    border-color var(--dur-fast) var(--ease-editorial),
+    background-color var(--dur-fast) var(--ease-editorial);
+}
+
+.chk-row[data-checked='true'] {
+  border-color: var(--border-jade);
+  background-color: var(--surface-tint-jade);
+}
+
+.chk-row-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px var(--space-4);
+}
+
+.chk-check-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+
+.chk-checkbox {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  accent-color: var(--accent-jade);
+  cursor: pointer;
+}
+
+.chk-order {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  margin-top: 1px;
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-paper-tint);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-secondary);
+}
+
+.chk-row[data-checked='true'] .chk-order {
+  background-color: var(--accent-jade-soft);
+  border-color: var(--border-jade);
+  color: var(--accent-jade-ink);
+}
+
+.chk-main-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.chk-title {
+  font-size: calc(0.92rem * var(--reading-scale));
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink-primary);
+}
+
+.chk-row[data-checked='true'] .chk-title {
+  text-decoration: line-through;
+  text-decoration-color: var(--accent-jade);
+  opacity: 0.76;
+}
+
+.chk-quick-tip {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.chk-quick-label {
+  font-weight: 600;
+  color: var(--accent-jade-ink);
+}
+
+.chk-expand-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink-secondary);
+  background-color: transparent;
+  border: 1px solid var(--border-hairline);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial),
+    color var(--dur-fast) var(--ease-editorial);
+}
+
+.chk-expand-btn:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.chk-expand-chevron {
+  transition: transform var(--dur-fast) var(--ease-editorial);
+}
+
+.chk-row[data-expanded='true'] .chk-expand-chevron {
+  transform: rotate(180deg);
+}
+
+.chk-row-details {
+  padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 64px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.chk-risk-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-tint-vermilion);
+  border: 1px solid var(--border-vermilion);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--ink-primary);
+}
+
+.chk-risk-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  margin-top: 0.56em;
+  background-color: var(--accent-vermilion);
+}
+
+.chk-risk-label {
+  color: var(--accent-vermilion-ink);
+  font-weight: 600;
+}
+
+.chk-lesson-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chk-links-label {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.chk-lesson-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-xs);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--accent-jade-ink);
+  background-color: var(--surface-tint-jade);
+  border: 1px solid var(--border-jade);
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial);
+}
+
+.chk-lesson-chip:hover {
+  background-color: var(--accent-jade-soft);
+  border-color: var(--accent-jade);
+}
+
+/* ==========================================================================
+   9. CramPage — ExamTimerWidget & Backup Panel (Thân thiện, sạch jargon)
+   ========================================================================== */
+.cram-timer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.tmr-card,
+.bkp-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.tmr-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.tmr-kicker {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-bottom: 3px;
+}
+
+.tmr-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  color: var(--ink-primary);
+}
+
+.tmr-mode-tabs {
+  width: 100%;
+}
+
+.tmr-readout {
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-paper-tint);
+  border: 1px solid var(--border-paper);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  transition:
+    border-color var(--dur-fast) var(--ease-editorial),
+    background-color var(--dur-fast) var(--ease-editorial);
+}
+
+.tmr-readout[data-status='running'] {
+  border-color: var(--border-jade);
+}
+
+.tmr-readout[data-status='finished'] {
+  border-color: var(--border-vermilion);
+  background-color: var(--surface-tint-vermilion);
+}
+
+.tmr-clock-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.tmr-clock {
+  font-size: clamp(2.5rem, 4.6vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+}
+
+.tmr-stage-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tmr-stage-name {
+  font-size: var(--text-sm);
+}
+
+.tmr-stage-window {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.tmr-stage-cue {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--ink-secondary);
+}
+
+.tmr-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.tmr-progress-fill {
+  height: 100%;
+  background-color: var(--accent-vermilion);
+  border-radius: var(--radius-pill);
+  transition: width 260ms linear;
+}
+
+.tmr-progress-fill[data-status='running'] {
+  background-color: var(--accent-jade);
+}
+
+.tmr-timeline {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tmr-timeline[data-count='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tmr-timeline-seg {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  min-width: 0;
+  transition:
+    border-color var(--dur-fast) var(--ease-editorial),
+    background-color var(--dur-fast) var(--ease-editorial),
+    opacity var(--dur-fast) var(--ease-editorial);
+}
+
+.tmr-timeline-seg[data-current='true'] {
+  border-color: var(--border-jade);
+  background-color: var(--surface-tint-jade);
+}
+
+.tmr-timeline-seg[data-current='true'][data-tone='ochre'] {
+  border-color: var(--border-ochre);
+  background-color: var(--surface-tint-ochre);
+}
+
+.tmr-timeline-seg[data-current='true'][data-tone='vermilion'] {
+  border-color: var(--border-vermilion);
+  background-color: var(--surface-tint-vermilion);
+}
+
+.tmr-timeline-seg[data-passed='true'] {
+  opacity: 0.58;
+}
+
+.tmr-timeline-window {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.tmr-timeline-seg[data-current='true'] .tmr-timeline-window {
+  color: var(--ink-secondary);
+}
+
+.tmr-timeline-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.3;
+}
+
+.tmr-notice {
+  align-items: center;
+}
+
+.tmr-notice-body {
+  flex: 1 1 auto;
+}
+
+.tmr-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.tmr-footnote,
+.bkp-desc {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--ink-secondary);
+}
+
+.bkp-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.bkp-stat-cell {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-paper-tint);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bkp-stat-val {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.bkp-stat-lbl {
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.bkp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.bkp-danger-zone {
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--border-hairline);
+}
+
+.bkp-reset-trigger {
+  color: var(--accent-vermilion-ink);
+}
+
+.bkp-confirm-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-tint-vermilion);
+  border: 1px solid var(--border-vermilion);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+
+.bkp-confirm-btns {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.bkp-confirm-danger {
+  background-color: var(--accent-vermilion);
+  color: var(--ink-on-accent);
+  border-color: var(--accent-vermilion);
+}
+
+/* ==========================================================================
+   10. Persistent Floating Exam Timer (AppShell — Né MobileBottomNav an toàn)
+   ========================================================================== */
+.floating-timer {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 38;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-width: calc(100vw - var(--space-6));
+}
+
+.floating-timer-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 340px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-ochre);
+  box-shadow: var(--shadow-popover);
+  font-size: var(--text-xs);
+  line-height: 1.48;
+  color: var(--ink-primary);
+}
+
+.floating-timer-notice-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  margin-top: 0.45em;
+  background-color: var(--accent-ochre);
+}
+
+.floating-timer-notice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+}
+
+.floating-timer-capsule {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-popover);
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.floating-timer[data-status='finished'] .floating-timer-capsule {
+  border-color: var(--accent-vermilion);
+}
+
+.floating-timer-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 11px;
+  color: var(--ink-primary);
+}
+
+.floating-timer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-ochre);
+  flex: 0 0 auto;
+}
+
+.floating-timer-dot[data-running='true'] {
+  background-color: var(--accent-jade);
+}
+
+.floating-timer-time {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.floating-timer-meta {
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  border-left: 1px solid var(--border-hairline);
+  min-width: 0;
+}
+
+.floating-timer-stage {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+.floating-timer-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.floating-timer-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-paper-tint);
+  color: var(--ink-primary);
+  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial);
+}
+
+.floating-timer-icon-btn:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.floating-timer-link {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--accent-jade-ink);
+  background-color: var(--surface-tint-jade);
+  border: 1px solid var(--border-jade);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial);
+}
+
+.floating-timer-link:hover {
+  background-color: var(--accent-jade-soft);
+  border-color: var(--accent-jade);
+}
+
+.floating-timer-progress {
+  width: 100%;
+  height: 3px;
+  background-color: var(--bg-subtle);
+}
+
+.floating-timer-progress-fill {
+  height: 100%;
+  background-color: var(--accent-vermilion);
+  transition: width 260ms linear;
+}
+
+.floating-timer[data-status='running'] .floating-timer-progress-fill {
+  background-color: var(--accent-jade);
+}
+
+/* ==========================================================================
+   11. CramPage & FloatingExamTimer Responsive + Reduced Motion
+   ========================================================================== */
+@media (max-width: 1023px) {
+  .cram-timer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .floating-timer {
+    right: var(--space-3);
+    left: auto;
+    bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 10px);
+    max-width: calc(100vw - var(--space-6));
+  }
+}
+
+@media (max-width: 768px) {
+  .fc-filter-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .fc-filter-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fc-face {
+    padding: var(--space-4);
+    min-height: 260px;
+  }
+
+  .fc-btn-kbd {
+    display: none;
+  }
+
+  .fc-shortcut-hint--desktop {
+    display: none;
+  }
+
+  .fc-shortcut-hint--mobile {
+    display: block;
+  }
+
+  .fc-action-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fc-nav-group,
+  .fc-mark-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .fc-nav-group > .btn,
+  .fc-mark-group > .btn {
+    flex: 1 1 auto;
+  }
+
+  .chk-row-main {
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .chk-expand-btn {
+    align-self: flex-start;
+    margin-left: 30px;
+  }
+
+  .chk-row-details {
+    padding: 0 var(--space-3) var(--space-3) var(--space-3);
+  }
+
+  .floating-timer-bar {
+    gap: 8px;
+    padding: 6px 10px;
+  }
+
+  .floating-timer-stage {
+    max-width: 96px;
+  }
+}
+
+@media (max-width: 480px) {
+  .bkp-stats-grid,
+  .tmr-timeline[data-count='3'] {
+    grid-template-columns: 1fr;
+  }
+
+  .tmr-readout {
+    padding: var(--space-4);
+  }
+
+  .floating-timer-meta {
+    display: none;
+  }
+
+  .floating-timer-notice {
+    max-width: calc(100vw - var(--space-6));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-card,
+  .fc-swipe-wrap,
+  .fc-progress-fill,
+  .chk-progress-fill,
+  .tmr-progress-fill,
+  .floating-timer-progress-fill {
+    transition: none;
   }
 }
