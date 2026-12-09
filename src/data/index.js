@@ -2,8 +2,11 @@
  * Tầng xuất dữ liệu trung tâm của ứng dụng.
  *
  * - Phase 0 → Phase 1: trỏ tới `fixtures/seedData.js` (`DATA_MODE = 'seed'`).
- * - Phase 2 → Phase 7: chuyển dần từng nhóm sang dữ liệu nội dung hoàn chỉnh
- *   (`overview.js`, `lessons*.js`, `vietnameseTopics.js`, `exams*.js`, `practiceBank.js`, `flashcards.js`, `checklist.js`).
+ * - Phase 2 (hiện tại): nối dữ liệu thật cho `overview.js`, 10 dạng Nhận biết (`lessonsNhanBiet.js`)
+ *   và bộ thẻ lật Nhận biết (`flashcards.js`); giữ phần dữ liệu seed cho các nhóm Phase 3–7
+ *   (Thông hiểu, Vận dụng, Tiếng Việt, Checklist, Ngân hàng bài tập, Đề mẫu) để app và validator
+ *   hoạt động đồng bộ, bảo toàn toàn vẹn liên kết hai chiều.
+ * - Phase 3 → Phase 7: tiếp tục thay thế dần phần seed còn lại tới `DATA_MODE = 'full'`.
  */
 
 import {
@@ -11,19 +14,39 @@ import {
   seedExams,
   seedFlashcards,
   seedLessons,
-  seedOverview,
   seedPracticeBank,
   seedVietnameseTopics,
 } from './fixtures/seedData.js';
+import { flashcards as phase2Flashcards } from './flashcards.js';
+import { lessonsNhanBiet } from './lessonsNhanBiet.js';
+import { overview as overviewData } from './overview.js';
 
-export const DATA_MODE = 'seed';
+export const DATA_MODE = 'phase-2';
 
-export const overview = seedOverview;
-export const lessons = seedLessons;
+// Cầu nối tạm thời giữ đối xứng liên kết hai chiều với đề seed `de-seed-01`
+// (sẽ gỡ bỏ khi Phase 5–7 thay thế `seedExams` bằng bộ 9 đề mẫu hoàn chỉnh).
+const SEED_EXAM_LESSON_BRIDGE = Object.freeze({
+  'dang-01': ['de-seed-01'],
+});
+
+const hydratedNhanBietLessons = lessonsNhanBiet.map((lesson) => {
+  const bridgedExamIds = SEED_EXAM_LESSON_BRIDGE[lesson.id];
+  if (!bridgedExamIds) return lesson;
+  return {
+    ...lesson,
+    relatedExamIds: Array.from(new Set([...lesson.relatedExamIds, ...bridgedExamIds])),
+  };
+});
+
+// Giữ lại các dạng seed thuộc mức Thông hiểu & Vận dụng (Phase 3 chưa biên soạn)
+const pendingSeedLessons = seedLessons.filter((lesson) => lesson.level !== 'nhan-biet');
+
+export const overview = overviewData;
+export const lessons = [...hydratedNhanBietLessons, ...pendingSeedLessons];
 export const vietnameseTopics = seedVietnameseTopics;
 export const exams = seedExams;
 export const practiceBank = seedPracticeBank;
-export const flashcards = seedFlashcards;
+export const flashcards = [...phase2Flashcards, ...seedFlashcards];
 export const checklist = seedChecklist;
 
 export const dataset = {
