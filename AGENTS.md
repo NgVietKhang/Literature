@@ -128,8 +128,8 @@ Kế hoạch chi tiết từng phase nằm tại `docs/plans/megaplan-ui-ux-v2.m
 | :--- | :--- | :---: |
 | **Phase UI-1** | Design System Warm Editorial 2.0, 3 chế độ giấy, `useReadingPreferences`, `SlideOverDrawer`, `ReadingSettingsPopover`, `MobileBottomNav`, tách `primitives.css` / `legacy.css` | `[x]` Hoàn tất |
 | **Phase UI-2** | Lột xác `HomePage` (`NextStepCard`, `ExamBlueprintSection`, `GenreMatrixTabs`) & `SearchModal 2.0` + `src/styles/pages/home.css` | `[x]` Hoàn tất |
-| **Phase UI-3** | Thư viện 20 Dạng (Quick/Deep, `FormulaBox 2.0`, `ComparisonSplit 2.0`, bỏ 2 sidebar song song) & 4 Chuyên đề Tiếng Việt (Sơ đồ 3 tầng dọc) + `src/styles/pages/lessons.css` | `[ ]` Kế tiếp |
-| **Phase UI-4** | Phòng Soi 9 Đề mẫu Split-Pane (Workspace Bar 56px + Drawer 9 đề + Rubric làm phẳng + phím tắt) + `src/styles/pages/exams.css` | `[ ]` Chờ |
+| **Phase UI-3** | Thư viện 20 Dạng (Quick/Deep, `FormulaBox 2.0`, `ComparisonSplit 2.0`, bỏ 2 sidebar song song) & 4 Chuyên đề Tiếng Việt (Sơ đồ 3 tầng dọc) + `src/styles/pages/lessons.css` | `[x]` Hoàn tất |
+| **Phase UI-4** | Phòng Soi 9 Đề mẫu Split-Pane (Workspace Bar 56px + Drawer 9 đề + Rubric làm phẳng + phím tắt) + `src/styles/pages/exams.css` | `[ ]` Kế tiếp |
 | **Phase UI-5** | Phòng Luyện tập (Quiz phím tắt + ErrorFixer toàn chiều ngang + Xưởng Câu 5 chống spoiler & Thước đo 8–12 dòng) + `src/styles/pages/practice.css` | `[ ]` Chờ |
 | **Phase UI-6** | Trung tâm Ôn cấp tốc 3 Tab (Flashcard 3D tự giãn CSS Grid + Checklist 2 tầng + Đồng hồ sạch jargon) & **Xóa vĩnh viễn `legacy.css`** | `[ ]` Chờ |
 | **Phase UI-7** | Đánh bóng vi tương tác, QA toàn diện Desktop/Mobile × 3 Theme × Cỡ chữ lớn, A11y & cập nhật `README.md` | `[ ]` Chờ |

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import ScorePill from './ScorePill.jsx';
 
 function renderWeakAnswerWithHighlights(text, highlights = []) {
   if (!highlights || highlights.length === 0) return text;
@@ -35,11 +34,13 @@ function renderWeakAnswerWithHighlights(text, highlights = []) {
 }
 
 /**
- * Bảng đối chiếu trực quan "Bài đạt điểm tối đa" vs "Bài bị trừ điểm oan",
- * tích hợp công tắc "Mực đỏ giám khảo" gạch chân điểm yếu và hiện chẩn đoán.
+ * ComparisonSplit 2.0 (Warm Editorial 2.0):
+ * - Thanh đầu mục gọn, tương phản nhẹ giữa Đạt trọn điểm & Bị trừ điểm oan, bỏ viền thừa
+ * - Công tắc "Mực đỏ giám khảo" gạch chân điểm yếu và hiện chẩn đoán
+ * - Trên Mobile (<= 768px), cung cấp thanh chuyển nhanh Đạt trọn điểm | Trừ điểm oan | Nối tiếp
  *
  * @param {object} props
- * @param {string} [props.title="Soi bài đạt điểm tối đa & bài bị trừ điểm oan"]
+ * @param {string} [props.title="Soi bài đạt trọn điểm & bài bị trừ điểm oan"]
  * @param {string} [props.context]
  * @param {string} [props.question]
  * @param {string[]} props.fullScoreAnswer
@@ -51,7 +52,7 @@ function renderWeakAnswerWithHighlights(text, highlights = []) {
  * @param {string} [props.className]
  */
 export default function ComparisonSplit({
-  title = 'Soi bài đạt điểm tối đa & bài bị trừ điểm oan',
+  title = 'Soi bài đạt trọn điểm & bài bị trừ điểm oan',
   context,
   question,
   fullScoreAnswer = [],
@@ -63,6 +64,7 @@ export default function ComparisonSplit({
   className = '',
 }) {
   const [redInkOn, setRedInkOn] = useState(defaultRedInk);
+  const [mobileView, setMobileView] = useState('good');
 
   return (
     <section
@@ -70,10 +72,14 @@ export default function ComparisonSplit({
       data-red-ink={redInkOn ? 'true' : 'false'}
     >
       <header className="comparison-toolbar">
-        <h4 className="comparison-title">{title}</h4>
+        <h3 className="comparison-title">{title}</h3>
         <button
           type="button"
-          className={['btn', 'btn-sm', redInkOn ? 'btn-active' : 'btn-secondary'].join(' ')}
+          className={[
+            'btn',
+            'btn-sm',
+            redInkOn ? 'comparison-redink-btn is-on' : 'btn-secondary',
+          ].join(' ')}
           aria-pressed={redInkOn}
           onClick={() => setRedInkOn((prev) => !prev)}
         >
@@ -90,37 +96,79 @@ export default function ComparisonSplit({
           >
             <path d="M13.5 3.5L16.5 6.5L7 16H4V13L13.5 3.5Z" />
           </svg>
-          <span>{redInkOn ? 'Đang bật Mực đỏ giám khảo' : 'Bật Mực đỏ giám khảo'}</span>
+          <span>{redInkOn ? 'Mực đỏ: Đang bật' : 'Bật Mực đỏ giám khảo'}</span>
         </button>
       </header>
 
       {(context || question) && (
         <div className="comparison-context">
           {context && <p className="comparison-context-quote">“{context}”</p>}
-          {question && <p className="comparison-context-question">Đề bài: {question}</p>}
+          {question && (
+            <p className="comparison-context-question">
+              <strong>Đề bài:</strong> {question}
+            </p>
+          )}
         </div>
       )}
 
-      <div className="comparison-columns">
+      {/* Thanh chuyển nhanh chỉ hiện trên Mobile (<= 768px) */}
+      <div className="comparison-mobile-switcher">
+        <div
+          className="segmented-tabs segmented-tabs--full"
+          role="group"
+          aria-label="Chọn góc nhìn so sánh bài làm trên thiết bị di động"
+        >
+          <button
+            type="button"
+            className="segmented-tab"
+            aria-pressed={mobileView === 'good'}
+            onClick={() => setMobileView('good')}
+          >
+            ✓ Đạt trọn điểm
+          </button>
+          <button
+            type="button"
+            className="segmented-tab"
+            aria-pressed={mobileView === 'weak'}
+            onClick={() => setMobileView('weak')}
+          >
+            ✕ Trừ điểm oan
+          </button>
+          <button
+            type="button"
+            className="segmented-tab"
+            aria-pressed={mobileView === 'both'}
+            onClick={() => setMobileView('both')}
+          >
+            Nối tiếp
+          </button>
+        </div>
+      </div>
+
+      <div className="comparison-columns" data-mobile-view={mobileView}>
         <div className="comparison-col comparison-col--good">
           <div className="comparison-col-head">
             <span className="comparison-col-label">
               <svg
-                width="16"
-                height="16"
+                width="15"
+                height="15"
                 viewBox="0 0 20 20"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="2.1"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
                 <path d="M4.5 10.5L8.25 14.25L15.5 6.25" />
               </svg>
-              <span>Đạt điểm tối đa</span>
+              <span>Đạt trọn điểm</span>
             </span>
-            {targetScore && <ScorePill points={targetScore} tone="jade" size="sm" />}
+            {targetScore && (
+              <span className="comparison-col-meta comparison-col-meta--good font-mono">
+                {targetScore}
+              </span>
+            )}
           </div>
           <ul className="comparison-answer-list">
             {fullScoreAnswer.map((line, idx) => (
@@ -133,12 +181,12 @@ export default function ComparisonSplit({
           <div className="comparison-col-head">
             <span className="comparison-col-label">
               <svg
-                width="16"
-                height="16"
+                width="15"
+                height="15"
                 viewBox="0 0 20 20"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="2.1"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
@@ -147,7 +195,9 @@ export default function ComparisonSplit({
               </svg>
               <span>Bị trừ điểm oan</span>
             </span>
-            <ScorePill label="Thiếu lớp ý" tone="vermilion" size="sm" />
+            <span className="comparison-col-meta comparison-col-meta--weak">
+              Thiếu lớp ý
+            </span>
           </div>
 
           <p className="comparison-weak-text">
