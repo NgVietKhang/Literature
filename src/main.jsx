@@ -7,6 +7,7 @@ import './styles/primitives.css';
 import './styles/pages/home.css';
 import './styles/pages/lessons.css';
 import './styles/pages/exams.css';
+import './styles/pages/practice.css';
 import './styles/legacy.css';
 import App from './App.jsx';
 
