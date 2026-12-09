@@ -27,12 +27,25 @@ export default function AppShell({ children, wide = false }) {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [mobileMenuOpen]);
 
+  const handleSkipToMain = (event) => {
+    event.preventDefault();
+    const mainEl = document.getElementById('main-content');
+    if (mainEl) {
+      mainEl.focus();
+      mainEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <div
       className="app-shell"
       data-sidebar-collapsed={sidebarCollapsed ? 'true' : 'false'}
     >
-      <a href="#main-content" className="skip-link">
+      <a
+        href="#main-content"
+        className="skip-link"
+        onClick={handleSkipToMain}
+      >
         Chuyển tới nội dung chính
       </a>
 
@@ -60,6 +73,7 @@ export default function AppShell({ children, wide = false }) {
 
         <main
           id="main-content"
+          tabIndex={-1}
           className={['app-content', wide ? 'app-content--wide' : '']
             .filter(Boolean)
             .join(' ')}

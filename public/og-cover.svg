@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none" role="img" aria-labelledby="og-title og-desc">
+  <title id="og-title">Đọc hiểu Ngữ văn 12 TP.HCM — Mục tiêu 5,0/5,0 điểm</title>
+  <desc id="og-desc">Cẩm nang học và luyện thi Đọc hiểu Ngữ văn 12 theo ma trận Sở GD&amp;ĐT TP.HCM (HK1 2026–2027).</desc>
+  <rect width="1200" height="630" fill="#FAF6EE" />
+  <rect x="36" y="36" width="1128" height="558" rx="22" fill="#FFFDF8" stroke="#25211D" stroke-opacity="0.14" stroke-width="2" />
+  <rect x="52" y="52" width="1096" height="526" rx="14" stroke="#25211D" stroke-opacity="0.06" stroke-width="1" />
+
+  <!-- Top Editorial Eyebrow -->
+  <line x1="96" y1="126" x2="146" y2="126" stroke="#B63B2A" stroke-width="3" stroke-linecap="round" />
+  <text x="164" y="133" fill="#982D1F" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" letter-spacing="2.2">
+    SỞ GD&amp;ĐT TP.HCM • HK1 2026–2027 • PAPER &amp; INK
+  </text>
+
+  <!-- Vermilion Seal + Fountain Pen Emblem -->
+  <g transform="translate(970, 92)">
+    <rect width="124" height="124" rx="24" fill="#FAF6EE" stroke="#25211D" stroke-opacity="0.14" stroke-width="2" />
+    <circle cx="92" cy="30" r="11" fill="#B63B2A" />
+    <path d="M42 88L32 95L38 85L66 38L86 58L42 88Z" fill="#25211D" />
+    <path d="M66 38L76 28L96 48L86 58L66 38Z" fill="#215F5B" />
+    <path d="M42 88L65 66" stroke="#FAF6EE" stroke-width="4.5" stroke-linecap="round" />
+    <circle cx="68" cy="63" r="4" fill="#FAF6EE" />
+    <path d="M30 101H94" stroke="#B63B2A" stroke-width="4.5" stroke-linecap="round" />
+  </g>
+
+  <!-- Main Heading -->
+  <text x="96" y="232" fill="#25211D" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="700">
+    Đọc hiểu Ngữ văn 12
+  </text>
+  <text x="96" y="302" fill="#215F5B" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="600">
+    Chinh phục trọn 5,0/5,0 điểm
+  </text>
+
+  <!-- Subtitle -->
+  <text x="96" y="366" fill="#635D56" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="400">
+    Công thức điền khuyết, soi ba-rem từng 0,25 điểm, đồng bộ dẫn chứng ngữ liệu
+  </text>
+  <text x="96" y="400" fill="#635D56" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="400">
+    và xưởng tự viết — tự chấm Câu 5 (2,0đ) chuẩn cấu trúc kỳ thi chung TP.HCM.
+  </text>
+
+  <!-- 4 Stat Cards -->
+  <g transform="translate(96, 448)">
+    <rect width="236" height="84" rx="12" fill="#FAF6EE" stroke="#25211D" stroke-opacity="0.14" stroke-width="1.5" />
+    <text x="20" y="38" fill="#215F5B" font-family="ui-monospace, monospace" font-size="26" font-weight="700">20 Dạng</text>
+    <text x="20" y="66" fill="#635D56" font-family="system-ui, sans-serif" font-size="16">NB • TH • Vận dụng</text>
+
+    <g transform="translate(256, 0)">
+      <rect width="236" height="84" rx="12" fill="#FAF6EE" stroke="#25211D" stroke-opacity="0.14" stroke-width="1.5" />
+      <text x="20" y="38" fill="#B63B2A" font-family="ui-monospace, monospace" font-size="26" font-weight="700">4 Chuyên đề</text>
+      <text x="20" y="66" fill="#635D56" font-family="system-ui, sans-serif" font-size="16">Tiếng Việt Phụ lục 6</text>
+    </g>
+
+    <g transform="translate(512, 0)">
+      <rect width="236" height="84" rx="12" fill="#FAF6EE" stroke="#25211D" stroke-opacity="0.14" stroke-width="1.5" />
+      <text x="20" y="38" fill="#25211D" font-family="ui-monospace, monospace" font-size="26" font-weight="700">9 Đề mẫu</text>
+      <text x="20" y="66" fill="#635D56" font-family="system-ui, sans-serif" font-size="16">Truyện • Thơ • NLXH</text>
+    </g>
+
+    <g transform="translate(768, 0)">
+      <rect width="240" height="84" rx="12" fill="#FAF6EE" stroke="#25211D" stroke-opacity="0.14" stroke-width="1.5" />
+      <text x="20" y="38" fill="#A96B16" font-family="ui-monospace, monospace" font-size="26" font-weight="700">42 Bài tập</text>
+      <text x="20" y="66" fill="#635D56" font-family="system-ui, sans-serif" font-size="16">Quiz • Sửa lỗi • Câu 5</text>
+    </g>
+  </g>
+</svg>
